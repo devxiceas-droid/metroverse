@@ -301,6 +301,7 @@
         const ratio = clampedHeroScroll / heroRange;
         const fade = Math.max(0.15, 1 - ratio * 1.15);
         metricsCache.heroEl.style.setProperty("--hero-scroll-y", `${clampedHeroScroll.toFixed(1)}px`);
+        metricsCache.heroEl.style.setProperty("--hero-scroll-ratio", ratio.toFixed(4));
         metricsCache.heroEl.style.setProperty("--hero-scroll-fade", fade.toFixed(3));
       }
     }
@@ -446,9 +447,9 @@
 
     if (typeof window.Lenis === "function") {
       lenisInstance = new window.Lenis({
-        lerp: 0.078,
+        lerp: 0.068,
         smoothWheel: true,
-        wheelMultiplier: 0.92,
+        wheelMultiplier: 0.95,
         syncTouch: false,
         touchMultiplier: 1.4,
         autoResize: true,
@@ -937,24 +938,45 @@
     let width = 0;
     let height = 0;
     let particles = [];
+    let streaks = [];
+    let nextStreakIn = 1.2;
     let particleRaf = null;
     let isHeroVisible = true;
     let lastTime = 0;
 
     function createParticle(randomY = true) {
       const depth = Math.random();
-      const isCyan = Math.random() < 0.09;
+      const isCyan = Math.random() < 0.14;
       const colorPrefix = isCyan ? palette[4] : palette[Math.floor(Math.random() * 4)];
       return {
         x: Math.random() * width,
-        y: randomY ? Math.random() * height : height + 8,
-        radius: 0.7 + depth * 1.5,
-        vy: -(8 + depth * 22),
-        vx: (Math.random() - 0.5) * 6,
-        alpha: 0.16 + depth * 0.42,
+        y: randomY ? Math.random() * height : height + 10,
+        radius: 1.0 + depth * 2.1,
+        vy: -(10 + depth * 28),
+        vx: (Math.random() - 0.5) * 7,
+        alpha: 0.26 + depth * 0.56,
         phase: Math.random() * Math.PI * 2,
+        glow: depth > 0.52,
         colorPrefix,
       };
+    }
+
+    function spawnStreak() {
+      const fromLeft = Math.random() < 0.5;
+      const startX = fromLeft ? width * (0.08 + Math.random() * 0.32) : width * (0.6 + Math.random() * 0.32);
+      const startY = height * (0.08 + Math.random() * 0.32);
+      const speed = 420 + Math.random() * 240;
+      const angle = fromLeft ? 0.36 + Math.random() * 0.2 : Math.PI - (0.36 + Math.random() * 0.2);
+      streaks.push({
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        len: 75 + Math.random() * 65,
+        life: 0,
+        maxLife: 0.65 + Math.random() * 0.3,
+        isCyan: Math.random() < 0.45,
+      });
     }
 
     function resizeCanvas() {
@@ -966,7 +988,7 @@
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const targetCount = width < 768 ? 16 : 42;
+      const targetCount = width < 768 ? 24 : 58;
       if (particles.length !== targetCount) {
         particles = Array.from({ length: targetCount }, () => createParticle(true));
       }
@@ -987,21 +1009,63 @@
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        p.phase += dt * 1.1;
-        p.x += (p.vx + Math.sin(p.phase) * 4) * dt;
+        p.phase += dt * 1.35;
+        p.x += (p.vx + Math.sin(p.phase) * 5) * dt;
         p.y += p.vy * dt;
 
-        if (p.y < -10) {
+        if (p.y < -12) {
           particles[i] = createParticle(false);
           continue;
         }
-        if (p.x < -10) p.x = width + 8;
-        else if (p.x > width + 10) p.x = -8;
+        if (p.x < -12) p.x = width + 10;
+        else if (p.x > width + 12) p.x = -10;
+
+        const twinkle = 0.72 + 0.28 * Math.sin(p.phase * 1.4);
+        const curAlpha = p.alpha * twinkle;
+
+        if (p.glow) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius * 3.4, 0, Math.PI * 2);
+          ctx.fillStyle = `${p.colorPrefix}${(curAlpha * 0.22).toFixed(3)})`;
+          ctx.fill();
+        }
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `${p.colorPrefix}${p.alpha.toFixed(2)})`;
+        ctx.fillStyle = `${p.colorPrefix}${curAlpha.toFixed(3)})`;
         ctx.fill();
+      }
+
+      // Subtle periodic cosmic shooting streaks
+      nextStreakIn -= dt;
+      if (nextStreakIn <= 0 && streaks.length < 2) {
+        spawnStreak();
+        nextStreakIn = 2.0 + Math.random() * 2.2;
+      }
+
+      for (let i = streaks.length - 1; i >= 0; i--) {
+        const st = streaks[i];
+        st.life += dt;
+        if (st.life >= st.maxLife) {
+          streaks.splice(i, 1);
+          continue;
+        }
+        st.x += st.vx * dt;
+        st.y += st.vy * dt;
+        const progress = st.life / st.maxLife;
+        const alpha = Math.sin(progress * Math.PI) * 0.75;
+        const speedMag = Math.hypot(st.vx, st.vy) || 1;
+        const tailX = st.x - (st.vx / speedMag) * st.len;
+        const tailY = st.y - (st.vy / speedMag) * st.len;
+        const grad = ctx.createLinearGradient(tailX, tailY, st.x, st.y);
+        grad.addColorStop(0, "rgba(168, 85, 247, 0)");
+        grad.addColorStop(1, st.isCyan ? `rgba(34, 211, 238, ${alpha.toFixed(2)})` : `rgba(216, 203, 255, ${alpha.toFixed(2)})`);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(st.x, st.y);
+        ctx.stroke();
       }
 
       particleRaf = requestAnimationFrame(renderParticles);
@@ -2369,7 +2433,7 @@
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
+      { threshold: 0.06, rootMargin: "0px 0px -30px 0px" }
     );
 
     // Observe all interactive cards and sections (timeline has its own reversible scroll sync)
@@ -2381,9 +2445,13 @@
     ];
     staggerGroups.forEach((groupSel) => {
       $$(groupSel).forEach((el, idx) => {
-        el.style.setProperty("--reveal-delay", `${Math.min(idx, 5) * 75}ms`);
+        el.style.setProperty("--reveal-delay", `${Math.min(idx, 5) * 90}ms`);
       });
     });
+
+    $$(".about-text, .contact-item").forEach((el) => el.classList.add("reveal-left"));
+    $$(".contact-map").forEach((el) => el.classList.add("reveal-right"));
+    $$(".countdown-card, .event-stat-item, .stat-card").forEach((el) => el.classList.add("reveal-scale"));
 
     $$(
       ".countdown-label, .countdown-card, .countdown-note, " +
