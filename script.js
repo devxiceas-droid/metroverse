@@ -1288,7 +1288,7 @@
       title: "TECHFEST",
       desc: "A premier celebration of technical excellence featuring interactive showcases, exhibitions, and tech events.",
       actionText: "Showcases & Expos",
-      url: "https://dadumoinuddin.github.io/mindhack-2.0/techfest.html",
+      url: "techfest.html",
     },
   ];
 
@@ -1787,7 +1787,7 @@
       if (!card) return null;
       return card.getAttribute("href") || card.dataset.url || (
         card.dataset.event === "hackathon" ? "hackathon.html" :
-        card.dataset.event === "techfest" ? "https://dadumoinuddin.github.io/mindhack-2.0/techfest.html" : null
+        card.dataset.event === "techfest" ? "techfest.html" : null
       );
     }
 
