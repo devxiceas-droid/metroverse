@@ -1865,6 +1865,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  margin-top: clamp(1.5rem, 3.2vh, 2.25rem);
   margin-inline: auto;
   gap: clamp(0.85rem, 2vw, 1.35rem);
 }
