@@ -20,6 +20,7 @@ html.mi-intro-active body {
   justify-content: center;
   opacity: 1;
   visibility: visible;
+  cursor: pointer;
   transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s ease;
   user-select: none;
 }

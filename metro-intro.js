@@ -276,6 +276,7 @@
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("resize", onViewportResize);
       window.removeEventListener("keydown", onKeyDown);
+      overlay.removeEventListener("click", onOverlayClick);
       overlay.classList.add("mi-exiting");
       document.documentElement.classList.remove("mi-intro-active");
       syncLenisLock(false);
@@ -293,8 +294,17 @@
     }
     window.addEventListener("keydown", onKeyDown);
 
+    function onOverlayClick(e) {
+      if (soundBtn && soundBtn.contains(e.target)) return;
+      finishImmediately();
+    }
+    overlay.addEventListener("click", onOverlayClick);
+
     if (skipBtn) {
-      skipBtn.addEventListener("click", finishImmediately);
+      skipBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        finishImmediately();
+      });
     }
 
     // Fail-safe ceiling so homepage can never remain covered
