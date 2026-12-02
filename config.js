@@ -29,7 +29,7 @@ const MINDHACK_CONFIG = {
     name: "To Be Announced",
     address: "To Be Announced",
     city: "To Be Announced",
-    mapLink: "https://maps.app.goo.gl/5XGqnnsn381Cb6FV7",
+    mapLink: "https://www.google.com/maps/place/Impact+College+of+Engineering+and+Applied+Sciences/@13.0542017,77.5788777,17z/data=!4m6!3m5!1s0x3bae1821856cd1bd:0x38b02823deefc8ab!8m2!3d13.0542017!4d77.5814526!16s%2Fg%2F11c2p2sljx?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
   },
 
   // ── Participation ───────────────────────────────────────────
