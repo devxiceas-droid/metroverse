@@ -23,6 +23,7 @@
     rel="stylesheet" />
 
   <link rel="stylesheet" href="lenis.css" />
+  <link rel="stylesheet" href="side-rays.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <!--  -->
@@ -34,6 +35,13 @@
 ══════════════════════════════════════════════════════════ -->
   <header class="nav-wrapper" id="navbar" role="banner">
     <nav class="nav-inner" aria-label="Main navigation">
+
+      <!-- Top-left Ascent Club logo -->
+      <a href="https://teamascent.in/" class="nav-ascent-brand" target="_blank" rel="noopener noreferrer"
+        aria-label="Ascent Club — Visit teamascent.in">
+        <img src="ascent-logo.png" alt="Ascent Club" class="nav-ascent-logo" loading="eager" decoding="async"
+          draggable="false" />
+      </a>
 
       <!-- Centred navigation links -->
       <ul class="nav-links" role="list">
@@ -200,6 +208,14 @@
       <div class="mv-sky"></div>
       <div class="mv-atmosphere"></div>
       <div class="mv-stars"></div>
+
+      <!-- Optional SideRays WebGL2 atmospheric overlays (easy to remove) -->
+      <div class="side-rays mv-side-rays" id="hero-side-rays-left">
+        <canvas class="side-rays__canvas" aria-hidden="true"></canvas>
+      </div>
+      <div class="side-rays mv-side-rays" id="hero-side-rays">
+        <canvas class="side-rays__canvas" aria-hidden="true"></canvas>
+      </div>
 
       <!-- Layer 1: Glowing Purple Planetary Structure (Mouse Parallax: deep) -->
       <div class="mv-parallax-layer mv-planet-layer" data-parallax="0.015">
@@ -530,30 +546,25 @@
     </div>
 
     <!-- Hero Focal Content: Typography + Actions -->
+    <div class="hero-mv-institution-header">
+      <a href="https://iceas.ac.in/" class="hero-mv-collab-item hero-mv-institution-logo-wrap hero-mv-collab-link"
+        target="_blank" rel="noopener noreferrer" aria-label="Impact College — Visit iceas.ac.in">
+        <img src="impact-logo.png" alt="Impact College" class="hero-mv-collab-logo hero-mv-collab-logo-impact"
+          loading="eager" decoding="async" draggable="false" />
+      </a>
+      <p class="hero-mv-institution">IMPACT GROUP OF INSTITUTIONS</p>
+      <p class="hero-mv-location">Sahakar Nagar South, Bangalore - 560092</p>
+    </div>
+
     <div class="hero-mv-content">
-      <!-- Three-Logo Official Collaboration Row: IMPACT COLLEGE × METROVERSE × ASCENT CLUB -->
-      <div class="hero-mv-collab-logos" role="region" aria-label="Impact College, Metroverse, and Ascent Club">
-        <div class="hero-mv-collab-item hero-mv-collab-left">
-          <img src="impact-logo.png" alt="Impact College" class="hero-mv-collab-logo hero-mv-collab-logo-impact"
-            loading="eager" decoding="async" draggable="false" />
-        </div>
-        <div class="hero-mv-collab-item hero-mv-collab-center">
+      <div class="hero-mv-center-logo-wrap" role="region" aria-label="Metroverse">
+        <div class="hero-mv-collab-item">
           <img src="metroverse-logo.png" alt="Metroverse" class="hero-mv-collab-logo hero-mv-collab-logo-center"
             loading="eager" decoding="async" draggable="false" />
         </div>
-        <div class="hero-mv-collab-item hero-mv-collab-right">
-          <img src="ascent-logo.png" alt="Ascent Club" class="hero-mv-collab-logo hero-mv-collab-logo-ascent"
-            loading="eager" decoding="async" draggable="false" />
-        </div>
       </div>
 
-      <div class="hero-mv-eyebrow">
-        <span class="hero-mv-eyebrow-line" aria-hidden="true"></span>
-        <span class="hero-mv-org">ICEAS</span>
-        <span class="hero-mv-eyebrow-line" aria-hidden="true"></span>
-      </div>
-
-      <h1 class="hero-mv-title" aria-label="ICEAS METROVERSE">
+      <h1 class="hero-mv-title" aria-label="METROVERSE">
         <span class="hero-mv-word">METROVERSE</span>
       </h1>
 
@@ -2047,6 +2058,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
   <script src="metroverse-bg.js"></script>
+  <script src="side-rays.js"></script>
   <script src="script.js"></script>
 </body>
 
