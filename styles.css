@@ -1109,7 +1109,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   min-height: 100svh;
   overflow: hidden;
   margin: 0;
-  padding: calc(var(--nav-height) + 1rem) var(--container-pad) clamp(7.5rem, 15vh, 10.5rem);
+  padding: calc(var(--nav-height) + 0.65rem) var(--container-pad) clamp(9.5rem, 19vh, 13rem);
   background-color: var(--mv-bg-primary);
   display: flex;
   flex-direction: column;
@@ -1675,13 +1675,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   flex-direction: column;
   align-items: center;
   margin: 0 auto auto;
-  padding-bottom: 0.75rem;
+  padding-bottom: 0.35rem;
   max-width: min(94vw, 1080px);
   text-align: center;
 }
 
 .hero-mv-institution-logo-wrap {
-  margin-bottom: clamp(0.4rem, 0.9vh, 0.7rem);
+  margin-bottom: clamp(0.25rem, 0.6vh, 0.45rem);
 }
 
 .hero-mv-institution {
@@ -1790,7 +1790,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 .hero-mv-collab-logo-center {
-  height: clamp(118px, 13.5vw, 188px);
+  height: clamp(108px, 12.2vw, 172px);
   opacity: 0.98;
   filter: drop-shadow(0 6px 20px rgba(5, 3, 11, 0.8)) drop-shadow(0 0 16px rgba(168, 85, 247, 0.28)) drop-shadow(0 0 10px rgba(34, 211, 238, 0.18));
 }
@@ -1821,7 +1821,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   display: block;
   width: min(58%, 340px);
   height: 2px;
-  margin: 0.65rem auto 0;
+  margin: 0.45rem auto 0;
   background: linear-gradient(90deg, transparent, var(--mv-violet), var(--mv-magenta), transparent);
   opacity: 0.85;
 }
@@ -1892,7 +1892,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  margin-top: clamp(1.5rem, 3.2vh, 2.25rem);
+  margin-top: clamp(0.85rem, 1.8vh, 1.35rem);
   margin-inline: auto;
   gap: clamp(0.85rem, 2vw, 1.35rem);
 }
@@ -1988,9 +1988,18 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   -webkit-backdrop-filter: blur(12px);
   color: var(--mv-text);
   border: 1px solid rgba(168, 85, 247, 0.42);
+  padding: 0.62rem 1.35rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  gap: 0.5rem;
   box-shadow:
     0 6px 22px rgba(5, 3, 11, 0.55),
     inset 0 1px 0 rgba(201, 182, 255, 0.14);
+}
+
+.cta-learn-more .cta-arrow-icon {
+  width: 14px;
+  height: 14px;
 }
 
 .cta-learn-more:hover {
@@ -2006,7 +2015,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 /* ── Responsive Metroverse Hero ── */
 @media (max-width: 1024px) {
   .hero.hero-metroverse {
-    padding-bottom: clamp(7.5rem, 15vh, 10rem);
+    padding-bottom: clamp(9rem, 18vh, 11.5rem);
   }
   .mv-portal {
     width: clamp(300px, 60vw, 520px);
@@ -2018,6 +2027,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .futuristic-cta-btn {
     padding: 0.9rem 1.75rem;
     font-size: 0.82rem;
+  }
+  .cta-learn-more {
+    padding: 0.6rem 1.25rem;
+    font-size: 0.72rem;
   }
   .mv-trailer-banner {
     width: clamp(320px, 34vw, 390px);
@@ -2039,8 +2052,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 @media (max-width: 768px) {
   .hero.hero-metroverse {
-    padding-top: calc(var(--nav-height) + 1rem);
-    padding-bottom: 7.5rem;
+    padding-top: calc(var(--nav-height) + 0.75rem);
+    padding-bottom: clamp(8.5rem, 17vh, 10rem);
   }
   .mv-planet {
     top: 8%;
@@ -2090,6 +2103,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     font-size: 0.78rem;
     letter-spacing: 0.10em;
   }
+  .cta-learn-more {
+    padding: 0.56rem 1.15rem;
+    font-size: 0.7rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -2138,6 +2155,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   }
   .futuristic-cta-btn {
     width: min(100%, 260px);
+  }
+  .cta-learn-more {
+    width: auto;
+    padding: 0.54rem 1.1rem;
+    font-size: 0.68rem;
   }
   .mv-train-runner {
     --mv-glide-start: -300px;
