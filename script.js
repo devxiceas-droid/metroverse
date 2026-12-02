@@ -44,6 +44,12 @@
     navOffset: 132,
     windowHeight: typeof window !== "undefined" ? window.innerHeight : 900,
     docHeight: 0,
+    heroHeight: typeof window !== "undefined" ? window.innerHeight : 900,
+    heroEl: null,
+    prefersReducedMotion:
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     sections: [],
     timeline: {
       container: null,
@@ -58,6 +64,7 @@
     },
     nav: {
       navbar: null,
+      progressEl: null,
       vnavBtns: [],
       vnavByTarget: new Map(),
       topNavLinks: [],
@@ -70,6 +77,8 @@
       currentId: null,
       activeNavTarget: null,
       lastProgress: -1,
+      lastDocProgress: -1,
+      lastHeroScroll: -1,
     },
   };
 
@@ -174,6 +183,14 @@
     metricsCache.navOffset = navHeight + 60;
     metricsCache.windowHeight = window.innerHeight;
     metricsCache.docHeight = document.documentElement.scrollHeight;
+    const heroEl = metricsCache.heroEl || document.getElementById("hero");
+    if (heroEl) {
+      metricsCache.heroEl = heroEl;
+      metricsCache.heroHeight = heroEl.offsetHeight || window.innerHeight;
+    }
+    if (!metricsCache.nav.progressEl) {
+      metricsCache.nav.progressEl = document.getElementById("nav-scroll-progress");
+    }
 
     metricsCache.sections = $$("section[id], footer[id]").map((sec) => ({
       id: sec.getAttribute("id"),
@@ -257,12 +274,34 @@
     const scroll = typeof scrollPos === "number" ? scrollPos : (window.scrollY || 0);
     const { nav, timeline, ui } = metricsCache;
 
-    // 1. Navbar scrolled glass state
+    // 1. Navbar scrolled glass state & scroll progress hairline
     if (nav.navbar) {
       const shouldScrolled = scroll > 20;
       if (shouldScrolled !== ui.isScrolled) {
         ui.isScrolled = shouldScrolled;
         nav.navbar.classList.toggle("scrolled", shouldScrolled);
+      }
+    }
+
+    if (nav.progressEl) {
+      const maxScroll = Math.max(1, metricsCache.docHeight - metricsCache.windowHeight);
+      const docProgress = Math.max(0, Math.min(1, scroll / maxScroll));
+      if (Math.abs(docProgress - ui.lastDocProgress) > 0.0005) {
+        ui.lastDocProgress = docProgress;
+        nav.progressEl.style.transform = `scaleX(${docProgress.toFixed(4)})`;
+      }
+    }
+
+    // 1b. Lenis-synced GPU hero depth parallax (zero reflow)
+    if (metricsCache.heroEl && !metricsCache.prefersReducedMotion) {
+      const heroRange = Math.max(1, metricsCache.heroHeight);
+      const clampedHeroScroll = Math.max(0, Math.min(scroll, heroRange));
+      if (Math.abs(clampedHeroScroll - ui.lastHeroScroll) > 0.25) {
+        ui.lastHeroScroll = clampedHeroScroll;
+        const ratio = clampedHeroScroll / heroRange;
+        const fade = Math.max(0.15, 1 - ratio * 1.15);
+        metricsCache.heroEl.style.setProperty("--hero-scroll-y", `${clampedHeroScroll.toFixed(1)}px`);
+        metricsCache.heroEl.style.setProperty("--hero-scroll-fade", fade.toFixed(3));
       }
     }
 
@@ -407,11 +446,11 @@
 
     if (typeof window.Lenis === "function") {
       lenisInstance = new window.Lenis({
-        lerp: 0.095,
+        lerp: 0.078,
         smoothWheel: true,
-        wheelMultiplier: 1,
+        wheelMultiplier: 0.92,
         syncTouch: false,
-        touchMultiplier: 1.5,
+        touchMultiplier: 1.4,
         autoResize: true,
         autoRaf: false,
         anchors: false,
@@ -2334,11 +2373,25 @@
     );
 
     // Observe all interactive cards and sections (timeline has its own reversible scroll sync)
+    const staggerGroups = [
+      ".countdown-grid .countdown-card",
+      ".event-stats-grid .event-stat-item",
+      ".about-stats .stat-card",
+      ".contact-details .contact-item",
+    ];
+    staggerGroups.forEach((groupSel) => {
+      $$(groupSel).forEach((el, idx) => {
+        el.style.setProperty("--reveal-delay", `${Math.min(idx, 5) * 75}ms`);
+      });
+    });
+
     $$(
+      ".countdown-label, .countdown-card, .countdown-note, " +
+      ".event-stats-header, .event-stat-item, .stat-card, .contact-item, " +
       ".highlight-card, .domain-card, .prize-card, " +
       ".step-card, .rules-block, .committee-card, .faq-item, " +
-      ".section-header, .about-stats, .about-text, .registration-card, " +
-      ".sponsors-tba, .contact-info, .contact-map"
+      ".section-header, .about-text, .registration-card, " +
+      ".sponsors-tba, .contact-map"
     ).forEach((el) => {
       el.classList.add("reveal");
       scrollObserver.observe(el);
