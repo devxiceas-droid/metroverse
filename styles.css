@@ -1769,6 +1769,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: 0.28em;
+  padding-left: 0.28em;
+  text-align: center;
 }
 
 .hero-mv-sep {
