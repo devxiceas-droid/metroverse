@@ -464,8 +464,8 @@ void main() {
     const baseOptions = {
       rayColor1: "#FFC46B",
       rayColor2: "#96c8ff",
-      speed: 2.5,
-      intensity: 2,
+      speed: 3.8,
+      intensity: 2.2,
       spread: 2,
       density: 5,
       followMouse: true

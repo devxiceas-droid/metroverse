@@ -495,7 +495,7 @@
 
         const speed = parseFloat(el.getAttribute("data-speed")) || 0.04;
         const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
-        const shift = Math.max(-22, Math.min(22, -centerOffset * speed * 420));
+        const shift = Math.max(-42, Math.min(42, -centerOffset * speed * 620));
         el.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
       }
     }

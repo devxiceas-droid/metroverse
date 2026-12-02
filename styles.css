@@ -569,14 +569,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   top: 50%;
   transform: translateY(-50%);
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 2px;
+  text-decoration: none;
   z-index: 2;
 }
 
 .nav-ascent-logo {
   display: block;
-  height: clamp(32px, 3.2vw, 46px);
+  height: clamp(24px, 2.3vw, 33px);
   width: auto;
   object-fit: contain;
   filter: drop-shadow(0 2px 10px rgba(5, 3, 11, 0.8)) drop-shadow(0 0 10px rgba(201, 182, 255, 0.2));
@@ -585,9 +588,26 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   -webkit-user-drag: none;
 }
 
+.nav-ascent-sub {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: clamp(0.46rem, 0.62vw, 0.56rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(216, 203, 255, 0.88);
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(5, 3, 11, 0.9);
+}
+
 .nav-ascent-brand:hover .nav-ascent-logo {
   transform: scale(1.05);
   filter: drop-shadow(0 4px 14px rgba(5, 3, 11, 0.85)) drop-shadow(0 0 14px rgba(201, 182, 255, 0.35));
+}
+
+.nav-ascent-brand:hover .nav-ascent-sub {
+  color: var(--mv-text);
 }
 
 /* Nav links — absolutely centred in the full header width */
@@ -1310,14 +1330,32 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   position: absolute;
   inset: 10%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(135, 59, 255, 0.30) 0%, rgba(217, 70, 239, 0.14) 45%, rgba(34, 211, 238, 0.05) 62%, transparent 74%);
+  background: radial-gradient(circle, rgba(135, 59, 255, 0.36) 0%, rgba(217, 70, 239, 0.16) 45%, rgba(34, 211, 238, 0.08) 64%, transparent 76%);
   filter: blur(26px);
-  animation: mvPortalPulse 4s ease-in-out infinite;
+  animation: mvPortalPulse 3.6s ease-in-out infinite;
+}
+
+.mv-portal-sweep {
+  position: absolute;
+  inset: 5.5%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(135, 59, 255, 0.14) 24deg,
+    rgba(34, 211, 238, 0.24) 40deg,
+    transparent 48deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 42%, #000 54%, #000 94%, transparent 100%);
+  mask-image: radial-gradient(circle, transparent 42%, #000 54%, #000 94%, transparent 100%);
+  animation: mvRotateCW 5.5s linear infinite;
+  pointer-events: none;
+  will-change: transform;
 }
 
 @keyframes mvPortalPulse {
-  0%, 100% { transform: scale(0.92); opacity: 0.62; }
-  50%      { transform: scale(1.10); opacity: 1; }
+  0%, 100% { transform: scale(0.90); opacity: 0.58; }
+  50%      { transform: scale(1.12); opacity: 1; }
 }
 
 .mv-portal-svg {
@@ -1332,15 +1370,15 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 .mv-ring-outer {
-  animation: mvRotateCW 22s linear infinite;
+  animation: mvRotateCW 12s linear infinite;
 }
 
 .mv-ring-mid {
-  animation: mvRotateCCW 15s linear infinite;
+  animation: mvRotateCCW 8s linear infinite;
 }
 
 .mv-ring-inner {
-  animation: mvRotateCW 10s linear infinite;
+  animation: mvRotateCW 5.5s linear infinite;
 }
 
 @keyframes mvRotateCW {
@@ -1702,11 +1740,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 @keyframes mvHeroRise {
   0% {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.985);
+    transform: translate3d(0, 32px, 0) scale(0.94);
+    filter: blur(6px);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
   }
 }
 
@@ -1804,13 +1844,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 @keyframes mvAuraBreath {
-  0%, 100% { transform: scale(0.95); opacity: 0.72; }
-  50%      { transform: scale(1.08); opacity: 1; }
+  0%, 100% { transform: scale(0.92); opacity: 0.65; }
+  50%      { transform: scale(1.12); opacity: 1; }
 }
 
 @keyframes mvAstronautFloat {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50%      { transform: translate3d(0, -8px, 0); }
+  0%, 100% { transform: translate3d(0, 2px, 0) scale(1); }
+  50%      { transform: translate3d(0, -12px, 0) scale(1.028); }
 }
 
 .hero-mv-collab-item {
@@ -1856,8 +1896,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .hero-mv-collab-logo-center {
   height: clamp(108px, 12.2vw, 172px);
   opacity: 0.98;
-  filter: drop-shadow(0 6px 20px rgba(5, 3, 11, 0.8)) drop-shadow(0 0 18px rgba(168, 85, 247, 0.36)) drop-shadow(0 0 12px rgba(34, 211, 238, 0.22));
-  animation: mvAstronautFloat 5.2s ease-in-out infinite;
+  filter: drop-shadow(0 6px 20px rgba(5, 3, 11, 0.8)) drop-shadow(0 0 22px rgba(168, 85, 247, 0.45)) drop-shadow(0 0 14px rgba(34, 211, 238, 0.28));
+  animation: mvAstronautFloat 3.4s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -1889,9 +1929,15 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   width: min(58%, 340px);
   height: 2px;
   margin: 0.45rem auto 0;
-  background: linear-gradient(90deg, transparent, var(--mv-violet), var(--mv-magenta), rgba(34, 211, 238, 0.7), transparent);
+  background: linear-gradient(90deg, transparent, var(--mv-violet), var(--mv-magenta), rgba(34, 211, 238, 0.85), transparent);
   opacity: 0.9;
-  box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.55);
+  animation: mvDividerPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes mvDividerPulse {
+  0%, 100% { opacity: 0.72; transform: scaleX(0.92); }
+  50%      { opacity: 1; transform: scaleX(1.06); }
 }
 
 .hero-mv-word {
@@ -1902,13 +1948,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   letter-spacing: clamp(0.06em, 0.7vw, 0.12em);
   text-indent: clamp(0.06em, 0.7vw, 0.12em);
   text-transform: uppercase;
-  background: linear-gradient(110deg, #FFFFFF 0%, #F5F0FF 32%, #C9B6FF 48%, #FFFFFF 54%, #D8CBFF 72%, #F5F0FF 100%);
-  background-size: 220% 100%;
+  background: linear-gradient(110deg, #F8F5FF 0%, #D8CBFF 24%, #FFFFFF 36%, #22D3EE 44%, #D946EF 50%, #FFFFFF 56%, #D8CBFF 72%, #F8F5FF 100%);
+  background-size: 260% 100%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  filter: drop-shadow(0 6px 26px rgba(5, 3, 11, 0.85)) drop-shadow(0 0 22px rgba(135, 59, 255, 0.24));
-  animation: mvTitleShimmer 6.5s ease-in-out infinite;
+  filter: drop-shadow(0 6px 26px rgba(5, 3, 11, 0.88)) drop-shadow(0 0 24px rgba(135, 59, 255, 0.3));
+  animation: mvTitleShimmer 4.2s ease-in-out infinite;
 }
 
 @keyframes mvTitleShimmer {
@@ -2217,7 +2263,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     text-indent: 0.06em;
   }
   .nav-ascent-logo {
-    height: 30px;
+    height: 22px;
+  }
+  .nav-ascent-sub {
+    font-size: 0.44rem;
+    letter-spacing: 0.1em;
   }
   .hero-mv-center-logo-wrap {
     margin-bottom: 0.65rem;
@@ -2285,6 +2335,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 @media (prefers-reduced-motion: reduce) {
   .mv-atmosphere,
   .mv-portal-aura,
+  .mv-portal-sweep,
   .mv-portal-ring,
   .mv-beacon,
   .mv-win-cluster,
@@ -2294,6 +2345,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .mv-planet-ring,
   .hero-mv-collab-logo-center,
   .hero-mv-word,
+  .hero-mv-title::after,
   .hero-mv-center-logo-wrap::before,
   .hero-mv-institution-header > *,
   .hero-mv-center-logo-wrap,
