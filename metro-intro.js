@@ -51,8 +51,18 @@
 
   function bootMetroIntro() {
     const overlay = document.getElementById("metro-intro");
+    function emitIntroComplete(skipped) {
+      window.__MH_INTRO_STATE__ = { completed: true, skipped: !!skipped };
+      try {
+        window.dispatchEvent(
+          new CustomEvent("mindhack:intro-complete", { detail: { skipped: !!skipped } })
+        );
+      } catch (_) {}
+    }
+
     if (!overlay) {
       document.documentElement.classList.remove("mi-intro-active");
+      emitIntroComplete(true);
       return;
     }
 
@@ -64,6 +74,7 @@
       const lenis = window.MINDHACK_SCROLL && window.MINDHACK_SCROLL.lenis;
       if (lenis) lenis.start();
       window.MINDHACK_SCROLL && window.MINDHACK_SCROLL.refresh();
+      emitIntroComplete(true);
     }
 
     if (shouldSkipIntro()) {
@@ -314,7 +325,7 @@
       }
     }
 
-    function finishImmediately() {
+    function finishImmediately(wasSkipped) {
       if (finished) return;
       finished = true;
       markIntroSeen();
@@ -332,6 +343,7 @@
       setTimeout(() => {
         overlay.hidden = true;
         document.documentElement.classList.add("mi-intro-skip");
+        emitIntroComplete(!!wasSkipped);
       }, 650);
     }
 
@@ -349,25 +361,25 @@
     });
 
     function onKeyDown(e) {
-      if (e.key === "Escape") finishImmediately();
+      if (e.key === "Escape") finishImmediately(true);
     }
     window.addEventListener("keydown", onKeyDown);
 
     function onOverlayClick(e) {
       if (soundBtn && soundBtn.contains(e.target)) return;
-      finishImmediately();
+      finishImmediately(true);
     }
     overlay.addEventListener("click", onOverlayClick);
 
     if (skipBtn) {
       skipBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        finishImmediately();
+        finishImmediately(true);
       });
     }
 
     // Fail-safe ceiling so homepage can never remain covered
-    const failsafeTimer = setTimeout(finishImmediately, TOTAL_DURATION_MS + 1400);
+    const failsafeTimer = setTimeout(() => finishImmediately(false), TOTAL_DURATION_MS + 1400);
 
     function tick(now) {
       if (finished) return;
@@ -457,7 +469,7 @@
 
       if (elapsed >= TOTAL_DURATION_MS) {
         clearTimeout(failsafeTimer);
-        finishImmediately();
+        finishImmediately(false);
         return;
       }
 

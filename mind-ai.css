@@ -1,0 +1,1087 @@
+/* ============================================================
+   MIND AI — Futuristic Navigation Assistant Styles
+   Matches Metroverse & MindHack 2.0 Obsidian + Neon Palette
+   ============================================================ */
+
+:root {
+  --mindai-bg: rgba(9, 5, 22, 0.88);
+  --mindai-bg-solid: #0a0618;
+  --mindai-border: rgba(168, 85, 247, 0.36);
+  --mindai-border-strong: rgba(34, 211, 238, 0.55);
+  --mindai-violet: #873bff;
+  --mindai-purple: #a855f7;
+  --mindai-magenta: #d946ef;
+  --mindai-cyan: #22d3ee;
+  --mindai-text: #f5f2ff;
+  --mindai-muted: #b7add9;
+  --mindai-dim: #7f75a8;
+  --mindai-font-display: "Orbitron", "Inter", system-ui, -apple-system, sans-serif;
+  --mindai-font-body: "Exo 2", "Inter", system-ui, -apple-system, sans-serif;
+  --mindai-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Keep existing floating triggers clear of the bottom-right AI orb */
+body.mindai-present .back-to-top {
+  bottom: 86px;
+}
+
+@media (max-width: 768px) {
+  body.mindai-present .vertical-dock {
+    bottom: 78px;
+  }
+  body.mindai-present .back-to-top {
+    bottom: 134px;
+  }
+}
+
+.mindai-root {
+  position: fixed;
+  right: calc(clamp(16px, 2.2vw, 24px) + env(safe-area-inset-right, 0px));
+  bottom: calc(clamp(16px, 2.2vw, 24px) + env(safe-area-inset-bottom, 0px));
+  z-index: 9600;
+  font-family: var(--mindai-font-body);
+  color: var(--mindai-text);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), bottom 0.24s ease;
+}
+
+.mindai-root *,
+.mindai-root *::before,
+.mindai-root *::after {
+  box-sizing: border-box;
+}
+
+/* Hide cleanly during the opening metro intro cinematic on index.html */
+html.mi-intro-active .mindai-root {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.92);
+}
+
+/* Lift gently when hackathon.html timeline HUD bar is open */
+body.mindai-timeline-open .mindai-root {
+  bottom: 70px;
+}
+
+/* ── Floating AI Orb & Magnetic Wrapper ────────────────────── */
+.mindai-orb-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.mindai-orb-magnet {
+  position: relative;
+  display: inline-flex;
+  transform: translate3d(var(--mindai-mx, 0px), var(--mindai-my, 0px), 0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.mindai-orb {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(168, 85, 247, 0.56);
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mindai-text);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(34, 211, 238, 0.26) 0%, transparent 48%),
+    radial-gradient(circle at 72% 78%, rgba(217, 70, 239, 0.24) 0%, transparent 52%),
+    radial-gradient(circle at 50% 50%, rgba(26, 12, 54, 0.96) 0%, rgba(6, 3, 15, 0.99) 100%);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.65),
+    0 0 20px rgba(135, 59, 255, 0.36),
+    inset 0 0 14px rgba(168, 85, 247, 0.26);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.26s ease;
+  will-change: transform;
+  outline: none;
+}
+
+.mindai-orb.is-idle {
+  animation: mindaiIdleLevitate 3.8s ease-in-out infinite;
+}
+
+.mindai-orb.is-idle:hover,
+.mindai-orb[aria-expanded="true"] {
+  animation: none;
+}
+
+.mindai-orb.is-clicked {
+  animation: mindaiSpringClick 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Breathing aura halo on pseudo-element (GPU-composited) */
+.mindai-orb::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(135, 59, 255, 0.42) 0%, rgba(34, 211, 238, 0.16) 52%, transparent 74%);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: -1;
+  animation: mindaiBreathe 3.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Thin orbital ring */
+.mindai-orb::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  border-top-color: rgba(34, 211, 238, 0.72);
+  border-right-color: rgba(217, 70, 239, 0.45);
+  pointer-events: none;
+  animation: mindaiOrbit 9s linear infinite;
+  will-change: transform;
+}
+
+.mindai-orb:hover {
+  transform: translateY(-2px) scale(1.06);
+  border-color: rgba(34, 211, 238, 0.78);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(135, 59, 255, 0.56),
+    0 0 14px rgba(34, 211, 238, 0.32),
+    inset 0 0 16px rgba(34, 211, 238, 0.25);
+}
+
+.mindai-orb:focus-visible {
+  outline: 2px solid var(--mindai-cyan);
+  outline-offset: 4px;
+}
+
+.mindai-orb[aria-expanded="true"] {
+  border-color: rgba(34, 211, 238, 0.85);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.75),
+    0 0 28px rgba(34, 211, 238, 0.45),
+    inset 0 0 18px rgba(135, 59, 255, 0.45);
+}
+
+.mindai-orb.is-navigating {
+  animation: mindaiPulseBurst 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── SYSTEM BREACH — Orb Deployment & Reduced-Motion States ─ */
+.mindai-orb.is-breach-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.8);
+}
+
+.mindai-orb.is-breach-hidden::before,
+.mindai-orb.is-breach-hidden::after {
+  animation: none;
+  opacity: 0;
+}
+
+.mindai-orb.is-breach-flight {
+  animation: none !important;
+  transition: none !important;
+  pointer-events: none;
+  will-change: transform, opacity, filter, clip-path;
+}
+
+.mindai-orb.is-breach-flight::before {
+  opacity: 0.72;
+  animation: none;
+}
+
+.mindai-orb.is-breach-fadein {
+  animation: mindaiReducedFadeIn 0.28s ease-out forwards;
+}
+
+@keyframes mindaiReducedFadeIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ── SYSTEM BREACH — Non-Blocking Dimensional FX Layer ────── */
+.mindai-breach-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9590;
+  pointer-events: none;
+  overflow: hidden;
+  perspective: 900px;
+}
+
+/* Localized dimensional fracture anchored along the right viewport edge */
+.mindai-breach-gateway {
+  position: fixed;
+  right: 0;
+  width: 96px;
+  height: 156px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.mindai-breach-glow {
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  width: 68px;
+  height: 132px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 85% 50%,
+    rgba(34, 211, 238, 0.55) 0%,
+    rgba(59, 130, 246, 0.35) 36%,
+    rgba(135, 59, 255, 0.28) 64%,
+    transparent 82%
+  );
+  filter: blur(8px);
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+/* Localized distortion slit inside the opened fracture */
+.mindai-breach-slit {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 0px;
+  height: 108px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    90deg,
+    rgba(34, 211, 238, 0.14) 0%,
+    rgba(10, 6, 28, 0.94) 35%,
+    #03010a 100%
+  );
+  border-left: 1.5px solid rgba(34, 211, 238, 0.92);
+  box-shadow:
+    -2px 0 12px rgba(34, 211, 238, 0.65),
+    -4px 0 22px rgba(168, 85, 247, 0.45),
+    inset 6px 0 16px rgba(59, 130, 246, 0.35);
+  backdrop-filter: blur(2.5px) contrast(1.16);
+  -webkit-backdrop-filter: blur(2.5px) contrast(1.16);
+  clip-path: polygon(100% 0%, 42% 14%, 12% 36%, 26% 50%, 8% 66%, 44% 86%, 100% 100%);
+  opacity: 0;
+  will-change: width, opacity, transform;
+}
+
+/* Crisp SVG geometric fracture seams + brief chromatic aberration */
+.mindai-breach-svg {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 56px;
+  height: 136px;
+  transform: translateY(-50%);
+  overflow: visible;
+}
+
+.mindai-breach-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+}
+
+.mindai-breach-line--cyan {
+  stroke: #22d3ee;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.85));
+}
+
+.mindai-breach-line--violet {
+  stroke: #a855f7;
+  stroke-width: 1.3;
+  filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.8));
+}
+
+.mindai-breach-line--chroma {
+  stroke: #d946ef;
+  stroke-width: 1;
+  opacity: 0;
+}
+
+/* Fragmented holographic shards near the fracture */
+.mindai-breach-shards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mindai-shard {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 1px solid rgba(34, 211, 238, 0.85);
+  background: rgba(135, 59, 255, 0.28);
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.55);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Rotating holographic scan ring around the orb */
+.mindai-scan-ring {
+  position: fixed;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 1.25px solid transparent;
+  border-top-color: rgba(34, 211, 238, 0.92);
+  border-right-color: rgba(59, 130, 246, 0.55);
+  border-bottom-color: rgba(168, 85, 247, 0.85);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.28), inset 0 0 10px rgba(135, 59, 255, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.mindai-scan-ring::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1px dashed rgba(34, 211, 238, 0.45);
+}
+
+/* Compact temporary environmental scan status HUD */
+.mindai-scan-hud {
+  position: fixed;
+  transform: translate(-100%, -50%);
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: rgba(8, 5, 20, 0.88);
+  border: 1px solid rgba(34, 211, 238, 0.36);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(34, 211, 238, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--mindai-font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #dffaff;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.mindai-scan-hud-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mindai-cyan);
+  box-shadow: 0 0 8px var(--mindai-cyan);
+  flex-shrink: 0;
+}
+
+/* Holographic docking target reticle at bottom-right */
+.mindai-dock-target {
+  position: fixed;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px dashed rgba(34, 211, 238, 0.72);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.25);
+  transform: translate(-50%, -50%) scale(1.35) rotate(0deg);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.mindai-dock-target::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  border-left-color: rgba(168, 85, 247, 0.85);
+  border-right-color: rgba(34, 211, 238, 0.85);
+}
+
+/* Thin expanding circular energy ripple on magnetic docking */
+.mindai-dock-ripple {
+  position: fixed;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(34, 211, 238, 0.85);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.45), inset 0 0 10px rgba(168, 85, 247, 0.3);
+  transform: translate(-50%, -50%) scale(0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mindai-dock-ripple.is-active {
+  animation: mindaiDockRipple 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes mindaiDockRipple {
+  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.75); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.55); }
+}
+
+.mindai-orb-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.55));
+  transition: transform 0.26s ease;
+}
+
+.mindai-orb[aria-expanded="true"] .mindai-orb-icon {
+  transform: rotate(45deg) scale(0.95);
+}
+
+/* ── Tooltip & Activation Notification ─────────────────────── */
+.mindai-tooltip {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(8px);
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: rgba(10, 6, 24, 0.92);
+  border: 1px solid rgba(168, 85, 247, 0.38);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58), 0 0 18px rgba(34, 211, 238, 0.16);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--mindai-text);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mindai-tooltip.is-activation {
+  border-color: rgba(34, 211, 238, 0.52);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.68),
+    0 0 22px rgba(34, 211, 238, 0.22),
+    inset 0 1px 0 rgba(34, 211, 238, 0.22);
+}
+
+.mindai-tooltip-brand {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mindai-font-display);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.mindai-tooltip-kicker {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mindai-font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mindai-cyan);
+  margin-bottom: 3px;
+}
+
+.mindai-tooltip-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mindai-cyan);
+  box-shadow: 0 0 8px var(--mindai-cyan);
+  flex-shrink: 0;
+}
+
+.mindai-tooltip.is-activation .mindai-tooltip-brand,
+.mindai-tooltip.is-activation .mindai-tooltip-kicker {
+  display: flex;
+}
+
+.mindai-tooltip-line {
+  display: block;
+}
+
+.mindai-tooltip::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  background: rgba(10, 6, 24, 0.94);
+  border-top: 1px solid rgba(168, 85, 247, 0.38);
+  border-right: 1px solid rgba(168, 85, 247, 0.38);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.mindai-orb-wrap:hover .mindai-tooltip,
+.mindai-orb:focus-visible + .mindai-tooltip,
+.mindai-orb-magnet:hover + .mindai-tooltip,
+.mindai-orb-magnet:focus-within + .mindai-tooltip,
+.mindai-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.mindai-root.is-open .mindai-tooltip {
+  opacity: 0 !important;
+  transform: translateY(-50%) translateX(8px);
+}
+
+/* ── Expandable Command Panel ──────────────────────────────── */
+.mindai-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  width: min(392px, calc(100vw - 24px));
+  border-radius: 18px;
+  background: linear-gradient(165deg, rgba(15, 9, 34, 0.92) 0%, rgba(6, 3, 16, 0.96) 100%);
+  border: 1px solid var(--mindai-border);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.8),
+    0 0 40px rgba(135, 59, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  overflow: hidden;
+  transform-origin: bottom right;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(14px) scale(0.94);
+  transition:
+    opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0.24s;
+}
+
+.mindai-root.is-open .mindai-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
+}
+
+/* Top neon hairline */
+.mindai-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--mindai-cyan), var(--mindai-purple), var(--mindai-magenta), transparent);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Scanning sweep overlay during navigation confirmation */
+.mindai-scanbeam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(34, 211, 238, 0.06) 35%,
+    rgba(34, 211, 238, 0.24) 50%,
+    rgba(217, 70, 239, 0.14) 62%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  z-index: 4;
+}
+
+.mindai-panel.is-scanning .mindai-scanbeam {
+  opacity: 1;
+  animation: mindaiScan 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Panel Header */
+.mindai-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px 9px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.16);
+}
+
+.mindai-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mindai-brand-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mindai-cyan);
+  box-shadow: 0 0 10px var(--mindai-cyan);
+  flex-shrink: 0;
+}
+
+.mindai-brand-title {
+  font-family: var(--mindai-font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.mindai-brand-sub {
+  font-family: var(--mindai-font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mindai-dim);
+}
+
+.mindai-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mindai-kbd {
+  font-family: var(--mindai-font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--mindai-muted);
+  background: rgba(135, 59, 255, 0.14);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  border-radius: 6px;
+  padding: 2px 6px;
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+
+.mindai-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(168, 85, 247, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--mindai-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.mindai-close-btn:hover {
+  color: #ffffff;
+  background: rgba(168, 85, 247, 0.22);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.mindai-close-btn:focus-visible {
+  outline: 2px solid var(--mindai-cyan);
+  outline-offset: 2px;
+}
+
+/* Command Form */
+.mindai-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.mindai-input-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  background: rgba(5, 3, 12, 0.78);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 12px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mindai-input-wrap:focus-within {
+  border-color: rgba(34, 211, 238, 0.72);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+}
+
+.mindai-input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  font-family: var(--mindai-font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 9px 12px;
+  outline: none;
+  min-width: 0;
+}
+
+.mindai-input::placeholder {
+  color: rgba(183, 173, 217, 0.54);
+  font-size: 0.84rem;
+}
+
+.mindai-send-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  background: linear-gradient(135deg, rgba(135, 59, 255, 0.9), rgba(34, 211, 238, 0.78));
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 4px 14px rgba(135, 59, 255, 0.35);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.mindai-send-btn svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mindai-send-btn:hover {
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 6px 20px rgba(34, 211, 238, 0.42), 0 0 18px rgba(135, 59, 255, 0.45);
+  filter: brightness(1.08);
+}
+
+.mindai-send-btn:hover svg {
+  transform: translateX(1.5px);
+}
+
+.mindai-send-btn:active {
+  transform: scale(0.95);
+}
+
+.mindai-send-btn:focus-visible {
+  outline: 2px solid var(--mindai-cyan);
+  outline-offset: 2px;
+}
+
+/* Status / Feedback Line */
+.mindai-status {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.mindai-status.is-visible {
+  display: flex;
+}
+
+.mindai-status--nav {
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.36);
+  color: #dffaff;
+}
+
+.mindai-status--choice {
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(168, 85, 247, 0.34);
+  color: #ede7ff;
+}
+
+.mindai-status--error {
+  background: rgba(217, 70, 239, 0.12);
+  border: 1px solid rgba(217, 70, 239, 0.36);
+  color: #ffdcf8;
+}
+
+.mindai-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* Destination Suggestions List */
+.mindai-section-label {
+  padding: 2px 14px 6px;
+  font-family: var(--mindai-font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mindai-dim);
+}
+
+.mindai-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px 8px;
+  max-height: 248px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 85, 247, 0.4) transparent;
+}
+
+.mindai-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mindai-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+}
+
+.mindai-item:hover,
+.mindai-item.is-active {
+  background: rgba(135, 59, 255, 0.18);
+  border-color: rgba(168, 85, 247, 0.42);
+}
+
+.mindai-item.is-active {
+  border-color: rgba(34, 211, 238, 0.55);
+  box-shadow: inset 0 0 14px rgba(34, 211, 238, 0.08);
+}
+
+.mindai-item:focus-visible {
+  outline: 2px solid var(--mindai-cyan);
+  outline-offset: -2px;
+}
+
+.mindai-item-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mindai-item-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mindai-item-meta {
+  font-family: var(--mindai-font-mono);
+  font-size: 0.66rem;
+  color: var(--mindai-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mindai-item-badge {
+  flex-shrink: 0;
+  font-family: var(--mindai-font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  color: var(--mindai-cyan);
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+}
+
+/* Footer Hints */
+.mindai-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px 9px;
+  border-top: 1px solid rgba(168, 85, 247, 0.14);
+  font-family: var(--mindai-font-mono);
+  font-size: 0.62rem;
+  color: var(--mindai-dim);
+}
+
+/* ── Animations ────────────────────────────────────────────── */
+@keyframes mindaiIdleLevitate {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -2.6px, 0);
+  }
+}
+
+@keyframes mindaiSpringClick {
+  0% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scale(0.88);
+  }
+  65% {
+    transform: scale(1.08);
+  }
+  85% {
+    transform: scale(0.98);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mindaiBreathe {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.82;
+  }
+}
+
+@keyframes mindaiOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mindaiPulseBurst {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 22px rgba(135, 59, 255, 0.45);
+  }
+  45% {
+    transform: scale(1.16);
+    box-shadow: 0 0 36px rgba(34, 211, 238, 0.85), 0 0 54px rgba(217, 70, 239, 0.5);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 22px rgba(135, 59, 255, 0.38);
+  }
+}
+
+@keyframes mindaiScan {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ── Mobile Adjustments ────────────────────────────────────── */
+@media (max-width: 640px) {
+  .mindai-root {
+    right: calc(14px + env(safe-area-inset-right, 0px));
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mindai-orb {
+    width: 46px;
+    height: 46px;
+  }
+
+  .mindai-scan-ring {
+    width: 62px;
+    height: 62px;
+  }
+
+  .mindai-dock-target {
+    width: 60px;
+    height: 60px;
+  }
+
+  .mindai-scan-hud {
+    font-size: 0.58rem;
+    padding: 5px 9px;
+    max-width: calc(100vw - 110px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mindai-tooltip {
+    font-size: 0.7rem;
+    padding: 6px 10px;
+    max-width: calc(100vw - 88px);
+  }
+
+  .mindai-tooltip-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mindai-panel {
+    width: calc(100vw - 28px);
+    bottom: calc(100% + 10px);
+  }
+
+  .mindai-kbd {
+    display: none;
+  }
+}
+
+/* ── Reduced Motion Support ────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .mindai-root,
+  .mindai-orb-magnet,
+  .mindai-orb,
+  .mindai-orb::before,
+  .mindai-orb::after,
+  .mindai-orb-icon,
+  .mindai-tooltip,
+  .mindai-panel,
+  .mindai-scanbeam,
+  .mindai-send-btn,
+  .mindai-send-btn svg,
+  .mindai-item {
+    animation: none !important;
+    transition: none !important;
+  }
+}
