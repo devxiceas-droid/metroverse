@@ -511,8 +511,31 @@
     update();
   }
 
+  /* ── Sub-page Lenis Smooth Scroll (skipped on index.html where script.js owns Lenis) ── */
+  function initSubpageLenis() {
+    if (REDUCED_MOTION) return;
+    if (window.MINDHACK_SCROLL || window.__MINDHACK_SUBPAGE_LENIS) return;
+    if (typeof window.Lenis !== "function") return;
+
+    const lenis = new window.Lenis({
+      duration: 1.2,
+      smoothWheel: true,
+      autoRaf: true,
+      anchors: true,
+      respectReducedMotion: true,
+    });
+
+    if (window.ScrollTrigger && typeof window.ScrollTrigger.update === "function") {
+      lenis.on("scroll", () => window.ScrollTrigger.update());
+    }
+
+    window.__MINDHACK_SUBPAGE_LENIS = lenis;
+  }
+
   /* ── Boot ─────────────────────────────────────────────────── */
   function boot() {
+    // Defer to macrotask so script.js (loaded after this file on index.html) initializes MINDHACK_SCROLL first
+    setTimeout(initSubpageLenis, 0);
     initSectionBackdrops();
     initUniverseParticles();
     initSubtleParallax();

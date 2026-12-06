@@ -75,14 +75,16 @@
   });
 
   /* ── Fit giant hero titles to their container at ANY screen width ── */
-  const fitEls = $$(".tf-hero-title, .tf-hero-sub");
+  const fitEls = $$(".tf-hero-title, .tf-hero-sub, .tf-heading--xl, .tf-card-title");
   function fitTitles() {
     for (const el of fitEls) {
       el.style.fontSize = "";
-      const avail = el.parentElement.clientWidth;
+      const par = el.parentElement, cs = getComputedStyle(par);
+      const avail = par.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       const need = el.scrollWidth;
-      if (avail && need > avail) {
-        const size = parseFloat(getComputedStyle(el).fontSize);
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      if (!avail || !need) continue;
+      if (need > avail) {
         el.style.fontSize = `${Math.floor(size * (avail / need) * 0.98)}px`;
       }
     }
@@ -173,7 +175,11 @@
     resizeTimer = setTimeout(() => { measure(); lenis && lenis.resize(); }, 120);
   }, { passive: true });
   window.addEventListener("load", measure, { once: true });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(measure);
+    // fonts are loaded non-blocking: refit titles each time one arrives
+    if (typeof document.fonts.addEventListener === "function") document.fonts.addEventListener("loadingdone", () => requestAnimationFrame(measure));
+  }
   if ("ResizeObserver" in window) {
     let roTimer = null;
     new ResizeObserver(() => { clearTimeout(roTimer); roTimer = setTimeout(measure, 150); }).observe(document.body);
@@ -234,19 +240,179 @@
     }, { passive: true });
   }
 
-  /* ── Whole-card navigation (buttons inside keep their own links) ── */
-  $$("[data-href]").forEach((card) => {
-    const go = () => { window.location.href = card.dataset.href; };
-    card.addEventListener("click", (e) => { if (!e.target.closest("a, button")) go(); });
-    card.addEventListener("keydown", (e) => {
-      if ((e.key === "Enter" || e.key === " ") && e.target === card) { e.preventDefault(); go(); }
+  /* ── Inline arena details modal (single-page) ───────────────── */
+  const modal = document.getElementById("tf-arena-modal");
+  const ARENA_DETAILS = {
+    prompt2pixel: {
+      key: "prompt2pixel",
+      name: "Prompt2Pixel",
+      eyebrow: "Techfest · Arena 01 · AI Poster Design",
+      logo: "tf-logo-prompt2pixel.webp",
+      logoAlt: "Prompt2Pixel official logo",
+      desc: "Prompt2Pixel is the AI poster design competition of MindHack 2.0 Techfest. Teams turn a theme into a striking poster by pairing sharp prompt engineering with real design sense: composition, typography and story.",
+      facts: [
+        ["Team size", "2–5 members"],
+        ["Category", "AI poster design"],
+        ["Schedule", "To be announced"],
+        ["Registration", "Open"],
+      ],
+      stepsTitle: "The Challenge",
+      steps: [
+        ["01", "Imagine", "Interpret the theme and find a concept worth putting on a wall: one clear idea, told visually."],
+        ["02", "Prompt", "Craft and refine prompts that steer AI image tools toward your vision, instead of settling for the first result."],
+        ["03", "Design", "Compose the final poster: layout, typography, hierarchy and colour that make the message land at a glance."],
+        ["04", "Present", "Show your poster and explain your process to the judges. The theme, tools and detailed rules will be shared by the organisers."],
+      ],
+    },
+    "formula-x": {
+      key: "formula-x",
+      name: "Formula X",
+      eyebrow: "Techfest · Arena 02 · Robotics Race",
+      logo: "tf-logo-formulax.webp",
+      logoAlt: "Formula X official logo",
+      desc: "Formula X brings high-octane robotics to MindHack 2.0 Techfest. Autonomous and manual bots race across custom obstacle courses, testing motor torque, steering precision and sensor telemetry against the clock and against each other.",
+      facts: [
+        ["Team size", "2–5 members"],
+        ["Category", "Robotics race"],
+        ["Schedule", "To be announced"],
+        ["Registration", "Open"],
+      ],
+      stepsTitle: "The Track",
+      steps: [
+        ["01", "Multi-terrain course", "Ramps, chicanes and changing surfaces that reward a balanced build over raw top speed."],
+        ["02", "Line-following and obstacle trials", "Sections that test how well your bot senses the track and reacts to whatever is in its way."],
+        ["03", "Telemetry and wireless control", "Diagnostics and low-latency control matter when every tenth of a second counts."],
+        ["04", "Qualifiers to finals", "Time-trial qualifiers decide who reaches the head-to-head finals. Bot specifications and detailed rules will be shared by the organisers."],
+      ],
+    },
+    crickverse: {
+      key: "crickverse",
+      name: "Crickverse",
+      eyebrow: "Techfest · Arena 03 · Coming soon",
+      logo: "tf-logo-crickverse.webp",
+      logoAlt: "Crickverse official logo",
+      desc: "Crickverse is a brand-new cricket challenge joining MindHack 2.0 Techfest, played across three rounds. The organisers are finalising the format, rules and round details, and will reveal everything soon.",
+      facts: [
+        ["Format", "3 rounds"],
+        ["Team size", "2–5 members"],
+        ["Rules", "To be announced"],
+        ["Registration", "Open"],
+      ],
+      stepsTitle: "Three Rounds",
+      steps: [
+        ["01", "Round one", "Details to be announced by the organisers."],
+        ["02", "Round two", "Details to be announced by the organisers."],
+        ["03", "Round three", "Details to be announced by the organisers."],
+      ],
+    },
+  };
+
+  function openArenaModal(key) {
+    const data = ARENA_DETAILS[key];
+    if (!modal || !data) return;
+    document.getElementById("tf-modal-eyebrow").textContent = data.eyebrow;
+    document.getElementById("tf-modal-title").textContent = data.name;
+    const img = document.getElementById("tf-modal-img");
+    img.src = data.logo;
+    img.alt = data.logoAlt;
+    document.getElementById("tf-modal-desc").textContent = data.desc;
+    document.getElementById("tf-modal-facts").innerHTML = data.facts
+      .map(([lbl, val]) => `<div class="tf-fact"><div class="tf-fact-label">${lbl}</div><div class="tf-fact-value">${val}</div></div>`)
+      .join("");
+    document.getElementById("tf-modal-steps-title").textContent = data.stepsTitle;
+    document.getElementById("tf-modal-steps").innerHTML = data.steps
+      .map(([num, title, desc]) => `<div class="tf-modal-step"><span class="tf-step-num">${num}</span><div><h4 class="tf-step-title">${title}</h4><p class="tf-step-desc">${desc}</p></div></div>`)
+      .join("");
+    const regBtn = document.getElementById("tf-modal-register");
+    regBtn.dataset.selectArena = data.key;
+    regBtn.dataset.arenaName = data.name;
+    if (typeof modal.showModal === "function") modal.showModal();
+  }
+
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.close();
+      const closeBtn = e.target.closest("[data-modal-close]");
+      if (closeBtn) modal.close();
+      const regBtn = e.target.closest("#tf-modal-register");
+      if (regBtn) {
+        modal.close();
+        scrollToHash("#register");
+      }
     });
+  }
+
+  /* ── Whole-card modal trigger (buttons inside keep their own actions) ── */
+  $$("[data-arena-card]").forEach((card) => {
+    const key = card.dataset.arenaCard;
+    card.addEventListener("click", (e) => {
+      if (!e.target.closest("a, button")) openArenaModal(key);
+    });
+    card.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && e.target === card) {
+        e.preventDefault();
+        openArenaModal(key);
+      }
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-arena-detail]");
+    if (btn) openArenaModal(btn.dataset.arenaDetail);
   });
 
   /* ── Config hydration ──────────────────────────────────────── */
   const CFG = window.MINDHACK_CONFIG;
   if (CFG) $$("[data-cfg='date']").forEach((el) => { el.textContent = CFG.dates.displayStart; });
   $$("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
+
+  /* ── Boarding-pass countdown (event date from config.js) ─── */
+  const cd = document.querySelector("[data-countdown]");
+  if (cd) {
+    const target = Date.parse((CFG && CFG.dates && (CFG.dates.targetDate || CFG.dates.startDate)) || "");
+    const out = {};
+    ["d", "h", "m", "s"].forEach((k) => { out[k] = cd.querySelector(`[data-cd="${k}"]`); });
+    const pad = (n, w = 2) => String(Math.max(0, n)).padStart(w, "0");
+    const tick = () => {
+      const left = target - Date.now();
+      if (!Number.isFinite(left)) { cd.hidden = true; return false; }
+      if (left <= 0) {
+        cd.querySelector(".tf-ticket-count-label").textContent = "Now boarding";
+        ["d", "h", "m", "s"].forEach((k) => { out[k].textContent = "00"; });
+        return false;
+      }
+      const s = Math.floor(left / 1000);
+      out.d.textContent = pad(Math.floor(s / 86400), 3);
+      out.h.textContent = pad(Math.floor((s % 86400) / 3600));
+      out.m.textContent = pad(Math.floor((s % 3600) / 60));
+      out.s.textContent = pad(s % 60);
+      return true;
+    };
+    if (tick()) {
+      let timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
+      document.addEventListener("visibilitychange", () => {
+        clearInterval(timer);
+        if (!document.hidden && tick()) timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
+      });
+    }
+  }
+
+  /* ── Boarding-pass tilt toward the pointer (desktop only) ── */
+  if (finePointer && !reduceMotion) {
+    $$("[data-tilt]").forEach((el) => {
+      let raf = 0, ev = null;
+      const apply = () => {
+        raf = 0;
+        const r = el.getBoundingClientRect();
+        const x = (ev.clientX - r.left) / r.width - 0.5;
+        const y = (ev.clientY - r.top) / r.height - 0.5;
+        el.style.setProperty("--ry", `${(x * 10).toFixed(2)}deg`);
+        el.style.setProperty("--rx", `${(-y * 8).toFixed(2)}deg`);
+      };
+      el.addEventListener("pointermove", (e) => { ev = e; if (!raf) raf = requestAnimationFrame(apply); }, { passive: true });
+      el.addEventListener("pointerleave", () => { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); });
+    });
+  }
 
   if (location.hash) window.addEventListener("load", () => setTimeout(() => scrollToHash(location.hash), 120));
 

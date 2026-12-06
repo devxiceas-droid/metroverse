@@ -8,6 +8,11 @@ html.mi-intro-active body {
   overflow: hidden !important;
 }
 
+html.mi-intro-skip #metro-intro,
+html.mi-intro-skip .mi-overlay {
+  display: none !important;
+}
+
 .mi-overlay {
   position: fixed;
   inset: 0;

@@ -1,32 +1,32 @@
 /* ============================================================
    MindHack 2.0 — Techfest arena registration form styles
-   Verbatim copy of the registration-form rules from styles.css
+   Registration-form rules from styles.css, recoloured to the brand palette (v3)
    (register.html look) so arena pages don't have to download the
    full 198 KB site stylesheet. Keep in sync if register.html's
    form design changes.
    ============================================================ */
 :root {
   --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-6: 1.5rem;
-  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.25rem;
+  --text-xs: 0.82rem; --text-sm: 0.95rem; --text-base: 1.08rem; --text-lg: 1.2rem; --text-xl: 1.3rem;
   --weight-medium: 500; --weight-semibold: 600; --weight-bold: 700;
   --leading-relaxed: 1.625;
   --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-2xl: 1.25rem; --radius-full: 9999px;
   --transition-fast: 150ms ease; --transition-base: 220ms ease;
-  --font-sans: 'Exo 2', 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --font-display: 'Kanit', 'Exo 2', system-ui, sans-serif;
+  --font-sans: 'Rajdhani', 'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Michroma', 'Orbitron', sans-serif;
+  --font-display: 'Orbitron', 'Michroma', system-ui, sans-serif;
   --green-900: #000000;
-  --beige-200: #F8F7FC; --beige-300: #ECEAF3; --beige-400: #E5E3ED; --beige-500: #F1EFF7;
-  --purple-400: #D966E0; --purple-500: #C231C9;
-  --color-border: rgba(135, 59, 255, 0.24);
+  --beige-200: #FFFFFF; --beige-300: #FFEDF7; --beige-400: #FFEDF7; --beige-500: #FFEDF7;
+  --purple-400: #FF0090; --purple-500: #C231C9;
+  --color-border: rgba(76, 93, 215, 0.3);
 }
 
 /* ── Main Form Shell ── */
 .reg-form-shell {
-  background: rgba(20, 10, 45, 0.78);
-  border: 1px solid rgba(241, 239, 247, 0.14);
+  background: rgba(12, 4, 26, 0.78);
+  border: 1px solid rgba(255, 237, 247, 0.14);
   border-radius: var(--radius-2xl);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(241, 239, 247, 0.12);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 237, 247, 0.12);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   padding: clamp(1.5rem, 4vw, 3rem);
@@ -36,7 +36,7 @@
 .form-section-block {
   margin-bottom: clamp(2rem, 3.5vw, 3rem);
   padding-bottom: clamp(2rem, 3.5vw, 2.5rem);
-  border-bottom: 1px solid rgba(241, 239, 247, 0.1);
+  border-bottom: 1px solid rgba(255, 237, 247, 0.1);
 }
 
 .form-section-block:last-of-type {
@@ -59,8 +59,8 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: rgba(139, 92, 246, 0.18);
-  border: 1px solid rgba(139, 92, 246, 0.35);
+  background: rgba(194, 49, 201, 0.18);
+  border: 1px solid rgba(194, 49, 201, 0.35);
   color: var(--purple-400);
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
@@ -114,7 +114,7 @@
   font-size: var(--text-base);
   color: var(--beige-300);
   background: rgba(38, 11, 104, 0.25);
-  border: 1px solid rgba(241, 239, 247, 0.18);
+  border: 1px solid rgba(255, 237, 247, 0.18);
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
   outline: none;
@@ -122,13 +122,13 @@
 
 .form-input::placeholder,
 .form-textarea::placeholder {
-  color: rgba(241, 239, 247, 0.35);
+  color: rgba(255, 237, 247, 0.35);
 }
 
 .form-input:hover,
 .form-select:hover,
 .form-textarea:hover {
-  border-color: rgba(241, 239, 247, 0.3);
+  border-color: rgba(255, 237, 247, 0.3);
   background: rgba(38, 11, 104, 0.25);
 }
 
@@ -137,7 +137,7 @@
 .form-textarea:focus {
   border-color: var(--purple-400);
   background: rgba(38, 11, 104, 0.25);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22);
+  box-shadow: 0 0 0 3px rgba(194, 49, 201, 0.22);
 }
 
 .form-select option {
@@ -147,7 +147,7 @@
 
 .form-help-text {
   font-size: var(--text-xs);
-  color: rgba(241, 239, 247, 0.5);
+  color: rgba(255, 237, 247, 0.5);
 }
 
 /* ── Dynamic Teammate Cards ── */
@@ -160,14 +160,14 @@
 
 .teammate-card {
   background: rgba(38, 11, 104, 0.25);
-  border: 1px solid rgba(241, 239, 247, 0.12);
+  border: 1px solid rgba(255, 237, 247, 0.12);
   border-radius: var(--radius-lg);
   padding: 1.25rem 1.5rem;
   transition: border-color var(--transition-fast);
 }
 
 .teammate-card:hover {
-  border-color: rgba(241, 239, 247, 0.22);
+  border-color: rgba(255, 237, 247, 0.22);
 }
 
 .teammate-card-header {
@@ -184,7 +184,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--purple-400);
-  background: rgba(139, 92, 246, 0.14);
+  background: rgba(194, 49, 201, 0.14);
   padding: 0.25rem 0.75rem;
   border-radius: var(--radius-full);
 }
@@ -197,13 +197,13 @@
   cursor: pointer;
   padding: 1rem 1.25rem;
   background: rgba(38, 11, 104, 0.25);
-  border: 1px solid rgba(241, 239, 247, 0.12);
+  border: 1px solid rgba(255, 237, 247, 0.12);
   border-radius: var(--radius-lg);
   transition: border-color var(--transition-fast);
 }
 
 .agreement-container:hover {
-  border-color: rgba(241, 239, 247, 0.25);
+  border-color: rgba(255, 237, 247, 0.25);
 }
 
 .agreement-checkbox {
@@ -239,21 +239,21 @@
 }
 
 .form-alert-box.error {
-  background: rgba(192, 57, 43, 0.15);
-  border: 1px solid rgba(192, 57, 43, 0.4);
-  color: #fca5a5;
+  background: rgba(242, 15, 15, 0.15);
+  border: 1px solid rgba(242, 15, 15, 0.4);
+  color: #FFEDF7;
 }
 
 .form-alert-box.success {
-  background: rgba(45, 122, 79, 0.18);
-  border: 1px solid rgba(45, 122, 79, 0.4);
-  color: #86efac;
+  background: rgba(36, 117, 172, 0.18);
+  border: 1px solid rgba(36, 117, 172, 0.4);
+  color: #FFEDF7;
 }
 
 /* ── Confirmation Page Elements ── */
 .confirmation-card {
-  background: rgba(20, 10, 45, 0.85);
-  border: 1px solid rgba(241, 239, 247, 0.16);
+  background: rgba(12, 4, 26, 0.85);
+  border: 1px solid rgba(255, 237, 247, 0.16);
   border-radius: var(--radius-2xl);
   padding: clamp(2rem, 5vw, 3.5rem);
   text-align: center;
@@ -265,14 +265,14 @@
   width: 76px;
   height: 76px;
   border-radius: 50%;
-  background: rgba(45, 122, 79, 0.2);
-  border: 2px solid rgba(45, 122, 79, 0.5);
+  background: rgba(36, 117, 172, 0.2);
+  border: 2px solid rgba(36, 117, 172, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 2.2rem;
   margin: 0 auto 1.5rem;
-  box-shadow: 0 0 28px rgba(45, 122, 79, 0.4);
+  box-shadow: 0 0 28px rgba(36, 117, 172, 0.4);
 }
 
 .conf-title {
@@ -287,14 +287,14 @@
 
 .conf-subtitle {
   font-size: var(--text-base);
-  color: rgba(241, 239, 247, 0.75);
+  color: rgba(255, 237, 247, 0.75);
   max-width: 520px;
   margin: 0 auto 2rem;
 }
 
 .conf-details-table {
   background: rgba(38, 11, 104, 0.25);
-  border: 1px solid rgba(241, 239, 247, 0.12);
+  border: 1px solid rgba(255, 237, 247, 0.12);
   border-radius: var(--radius-xl);
   padding: 1.5rem;
   margin-bottom: 2.5rem;
@@ -306,7 +306,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.75rem 0;
-  border-bottom: 1px solid rgba(241, 239, 247, 0.08);
+  border-bottom: 1px solid rgba(255, 237, 247, 0.08);
 }
 
 .conf-row:last-child {
@@ -315,7 +315,7 @@
 
 .conf-row-label {
   font-size: var(--text-sm);
-  color: rgba(241, 239, 247, 0.6);
+  color: rgba(255, 237, 247, 0.6);
 }
 
 .conf-row-value {
@@ -335,8 +335,8 @@
 }
 
 .copy-id-btn {
-  background: rgba(139, 92, 246, 0.15);
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  background: rgba(194, 49, 201, 0.15);
+  border: 1px solid rgba(194, 49, 201, 0.3);
   color: var(--purple-400);
   font-size: 0.7rem;
   padding: 0.2rem 0.5rem;

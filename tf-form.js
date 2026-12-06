@@ -1,10 +1,14 @@
 /**
- * MindHack 2.0 — Techfest arena registration form
- * Renders the same fields/look as register.html (Team info, Team leader,
- * Teammates, Agreement) minus the hackathon-only parts (track, PPT,
- * project summary, payment). Posts JSON to /api/techfest/register.
+ * MindHack 2.0 — Techfest arena registration form (v3, Supabase)
+ * Same fields and look as register.html (team info, team leader incl. city,
+ * teammates, agreement) minus the hackathon-only parts (track, PPT,
+ * project summary, payment).
  *
- *   <div data-arena-form="prompt-engineering" data-arena-name="Prompt Engineering"
+ * Saves straight to Supabase (table: techfest_registrations) through the
+ * site's shared client from supabase-client.js → works on GitHub Pages.
+ * One-time database setup: supabase/techfest_registrations.sql
+ *
+ *   <div data-arena-form="prompt2pixel" data-arena-name="Prompt2Pixel"
  *        data-min="2" data-max="5"></div>
  */
 (function () {
@@ -13,20 +17,25 @@
   const mount = document.querySelector("[data-arena-form]");
   if (!mount) return;
 
-  const ARENA = mount.dataset.arenaForm;
-  const NAME = mount.dataset.arenaName || "this arena";
+  let ARENA = mount.dataset.arenaForm;
+  let NAME = mount.dataset.arenaName || "this arena";
   const MIN = parseInt(mount.dataset.min, 10) || 2;
   const MAX = parseInt(mount.dataset.max, 10) || 5;
-
-  // Same API base rule as the rest of the site (file:// or non-5000 port → local Flask)
-  // Backend location: assets/techfest/api-config.js (TF_API_BASE) wins; otherwise same
-  // server as the page, or local Flask when opened from disk / another dev port.
-  const API_BASE = (window.TF_API_BASE || "").replace(/\/+$/, "") ||
-    ((location.protocol === "file:" || (location.port && location.port !== "5000")) ? "http://localhost:5000" : "");
+  const PREFIX_MAP = { prompt2pixel: "TFPP", "formula-x": "TFFX", crickverse: "TFCV" };
+  const ARENA_NAMES = { prompt2pixel: "Prompt2Pixel", "formula-x": "Formula X", crickverse: "Crickverse" };
+  let PREFIX = PREFIX_MAP[ARENA] || "TF";
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-  const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const PHONE_RE = /^\+?[0-9\s\-()]{7,20}$/;
+  const db = () => (window.MindHackSupabase && window.MindHackSupabase.client) || null;
+
+  function newId() {
+    const bytes = new Uint8Array(3);
+    crypto.getRandomValues(bytes);
+    return `${PREFIX}-${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  }
 
   const sizeOptions = [];
   for (let n = MIN; n <= MAX; n++) {
@@ -52,8 +61,8 @@
         <div class="form-grid-2">
           <div class="form-group">
             <label for="primary_email" class="form-label">Primary Team Contact Email <span class="req-star">*</span></label>
-            <input type="email" id="primary_email" class="form-input" placeholder="teamlead@college.edu" required autocomplete="email" />
-            <span class="form-help-text">Used for all official ${esc(NAME)} updates and confirmations.</span>
+            <input type="email" id="primary_email" class="form-input" placeholder="teamlead@college.edu" required autocomplete="email" maxlength="160" />
+            <span class="form-help-text" id="tf-email-help">Used for all official ${esc(NAME)} updates and confirmations.</span>
           </div>
           <div class="form-group">
             <label for="team_name" class="form-label">Team Name <span class="req-star">*</span></label>
@@ -82,9 +91,15 @@
             <input type="tel" id="leader_phone" class="form-input" placeholder="+91 98765 43210" required autocomplete="tel" maxlength="20" />
           </div>
         </div>
-        <div class="form-group" style="margin-top: 1rem;">
-          <label for="college" class="form-label">College / Organization <span class="req-star">*</span></label>
-          <input type="text" id="college" class="form-input" placeholder="Institution name" required maxlength="160" />
+        <div class="form-grid-2" style="margin-top: 1rem;">
+          <div class="form-group">
+            <label for="college" class="form-label">College / Organization <span class="req-star">*</span></label>
+            <input type="text" id="college" class="form-input" placeholder="Institution name" required maxlength="160" />
+          </div>
+          <div class="form-group">
+            <label for="city" class="form-label">City <span class="req-star">*</span></label>
+            <input type="text" id="city" class="form-input" placeholder="e.g. Bengaluru" required autocomplete="address-level2" maxlength="80" />
+          </div>
         </div>
       </section>
 
@@ -93,7 +108,7 @@
           <span class="form-section-number">C</span>
           <h3 class="form-section-title">Teammates</h3>
         </div>
-        <p class="form-help-text" style="margin-bottom: 1rem;">Both Name and Email are mandatory for each teammate. Fields adjust to your selected team size.</p>
+        <p class="form-help-text" style="margin-bottom: 1rem;">Both name and email are required for each teammate. The fields adjust to your selected team size.</p>
         <div id="teammates-list" class="teammates-container"></div>
       </section>
 
@@ -104,7 +119,7 @@
         </div>
         <label class="agreement-container">
           <input type="checkbox" id="agreement" class="agreement-checkbox" required />
-          <span class="agreement-label">
+          <span class="agreement-label" id="tf-agreement-text">
             I confirm that the details above are accurate and that our team agrees to follow the official
             ${esc(NAME)} rules and the decisions of the MindHack 2.0 organisers and judges.
           </span>
@@ -119,16 +134,16 @@
       <div class="confirmation-card">
         <div class="conf-check-halo" aria-hidden="true">${ICON_OK}</div>
         <h3 class="conf-title">You're In</h3>
-        <p class="conf-subtitle">Your ${esc(NAME)} registration has been received. Keep your Registration ID handy — organisers will reach out on your primary email.</p>
+        <p class="conf-subtitle" id="tf-conf-subtitle">Your ${esc(NAME)} registration has been received. Keep your registration ID handy; the organisers will reach out on your primary email.</p>
         <div class="conf-details-table">
           <div class="conf-row"><span class="conf-row-label">Registration ID</span>
-            <span class="conf-row-value conf-id-highlight"><span id="tf-out-id">—</span>
+            <span class="conf-row-value conf-id-highlight"><span id="tf-out-id">-</span>
               <button type="button" class="copy-id-btn" id="tf-copy">Copy</button></span></div>
-          <div class="conf-row"><span class="conf-row-label">Arena</span><span class="conf-row-value" id="tf-out-arena">—</span></div>
-          <div class="conf-row"><span class="conf-row-label">Team</span><span class="conf-row-value" id="tf-out-team">—</span></div>
-          <div class="conf-row"><span class="conf-row-label">Members</span><span class="conf-row-value" id="tf-out-size">—</span></div>
+          <div class="conf-row"><span class="conf-row-label">Arena</span><span class="conf-row-value" id="tf-out-arena">-</span></div>
+          <div class="conf-row"><span class="conf-row-label">Team</span><span class="conf-row-value" id="tf-out-team">-</span></div>
+          <div class="conf-row"><span class="conf-row-label">Members</span><span class="conf-row-value" id="tf-out-size">-</span></div>
         </div>
-        <a href="techfest.html#arenas" class="tf-ghost">Explore other arenas</a>
+        <a href="#arenas" class="tf-ghost">Explore other arenas</a>
       </div>
     </div>`;
 
@@ -159,7 +174,7 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="mate-email-${i}">Email Address <span class="req-star">*</span></label>
-              <input type="email" id="mate-email-${i}" class="form-input mate-email" placeholder="teammate${i + 1}@college.edu" value="${esc(p.email)}" required />
+              <input type="email" id="mate-email-${i}" class="form-input mate-email" placeholder="teammate${i + 1}@college.edu" value="${esc(p.email)}" required maxlength="160" />
             </div>
           </div>
         </div>`;
@@ -186,85 +201,143 @@
   sizeSel.addEventListener("change", renderMates);
   renderMates();
 
+  function selectArena(arenaKey, arenaLabel) {
+    if (!arenaKey) return;
+    ARENA = arenaKey;
+    NAME = arenaLabel || ARENA_NAMES[arenaKey] || arenaKey;
+    PREFIX = PREFIX_MAP[arenaKey] || "TF";
+    mount.dataset.arenaForm = ARENA;
+    mount.dataset.arenaName = NAME;
+
+    const sub = document.getElementById("tf-reg-subtitle");
+    if (sub) sub.textContent = `${NAME} · team registration`;
+    const emailHelp = document.getElementById("tf-email-help");
+    if (emailHelp) emailHelp.textContent = `Used for all official ${NAME} updates and confirmations.`;
+    const agText = document.getElementById("tf-agreement-text");
+    if (agText) agText.textContent = `I confirm that the details above are accurate and that our team agrees to follow the official ${NAME} rules and the decisions of the MindHack 2.0 organisers and judges.`;
+    const confSub = document.getElementById("tf-conf-subtitle");
+    if (confSub) confSub.textContent = `Your ${NAME} registration has been received. Keep your registration ID handy; the organisers will reach out on your primary email.`;
+
+    document.querySelectorAll("[data-arena-switch]").forEach((btn) => {
+      const on = btn.dataset.arenaSwitch === ARENA;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    const successEl = document.getElementById("tf-success");
+    if (successEl && successEl.classList.contains("is-shown")) {
+      successEl.classList.remove("is-shown");
+      form.style.display = "";
+      setBusy(false);
+    }
+    clearAlert();
+  }
+
+  document.addEventListener("click", (ev) => {
+    const sw = ev.target.closest("[data-arena-switch]");
+    if (sw) {
+      selectArena(sw.dataset.arenaSwitch, sw.dataset.arenaName);
+      return;
+    }
+    const sel = ev.target.closest("[data-select-arena]");
+    if (sel) {
+      selectArena(sel.dataset.selectArena, sel.dataset.arenaName);
+    }
+  });
+
+  window.TFArenaForm = { selectArena };
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     clearAlert();
 
     const val = (id) => document.getElementById(id).value.trim();
-    const errors = [];
-    const payload = {
+    const teamSize = parseInt(sizeSel.value, 10);
+    const row = {
+      id: newId(),
       arena: ARENA,
-      primary_email: val("primary_email"),
+      primary_email: val("primary_email").toLowerCase(),
       team_name: val("team_name"),
-      team_size: parseInt(sizeSel.value, 10),
+      team_size: teamSize,
       leader_name: val("leader_name"),
       leader_phone: val("leader_phone"),
       college: val("college"),
+      city: val("city"),
       teammates: [],
-      agreement: document.getElementById("agreement").checked,
+      agreement_accepted: document.getElementById("agreement").checked,
     };
 
-    if (!validEmail(payload.primary_email)) errors.push("Enter a valid primary team contact email.");
-    if (payload.team_name.length < 2) errors.push("Team name is required (minimum 2 characters).");
-    if (payload.leader_name.length < 2) errors.push("Leader full name is required.");
-    if (!/^\+?[0-9\s\-()]{7,20}$/.test(payload.leader_phone)) errors.push("Enter a valid leader phone / WhatsApp number.");
-    if (payload.college.length < 2) errors.push("College / Organization is required.");
+    const errors = [];
+    if (!EMAIL_RE.test(row.primary_email)) errors.push("Enter a valid primary team contact email.");
+    if (row.team_name.length < 2) errors.push("Team name is required (minimum 2 characters).");
+    if (row.leader_name.length < 2) errors.push("Leader full name is required.");
+    if (!PHONE_RE.test(row.leader_phone)) errors.push("Enter a valid leader phone / WhatsApp number.");
+    if (row.college.length < 2) errors.push("College / Organization is required.");
+    if (row.city.length < 2) errors.push("City is required.");
 
     list.querySelectorAll(".teammate-card").forEach((card, i) => {
       const name = card.querySelector(".mate-name").value.trim();
-      const email = card.querySelector(".mate-email").value.trim();
+      const email = card.querySelector(".mate-email").value.trim().toLowerCase();
       if (!name) errors.push(`Full name for Teammate #${i + 1} is required.`);
-      if (!validEmail(email)) errors.push(`Valid email for Teammate #${i + 1} is required.`);
-      payload.teammates.push({ name, email });
+      if (!EMAIL_RE.test(email)) errors.push(`Valid email for Teammate #${i + 1} is required.`);
+      row.teammates.push({ name, email });
     });
 
-    if (!payload.agreement) errors.push(`You must agree to the ${NAME} rules to register.`);
+    if (!row.agreement_accepted) errors.push(`You must agree to the ${NAME} rules to register.`);
+    if (errors.length) { showAlert(errors.map(esc).join("<br>"), "error"); return; }
 
-    if (errors.length) {
-      showAlert(errors.map(esc).join("<br>"), "error");
+    const sb = db();
+    if (!sb) {
+      showAlert("The registration service couldn't load. Please check your internet connection and refresh the page.", "error");
       return;
     }
 
     setBusy(true);
     try {
-      const res = await fetch(`${API_BASE}/api/techfest/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => null);
-      if (data === null || ((res.status === 404 || res.status === 405) && !data.status)) {
-        showAlert(location.hostname.endsWith("github.io")
-          ? "Registrations can’t be submitted on this GitHub Pages preview — it has no registration server. Please use the official event website."
-          : "The registration server isn’t connected to this site yet. Please try again later or contact the organisers.", "error");
-        setBusy(false);
-        return;
-      }
-      if (!res.ok) {
-        const msgs = data.errors || [data.message || "Registration failed. Please try again."];
-        showAlert(msgs.map(esc).join("<br>"), "error");
+      // Respect the organisers' open/closed switch (same as the hackathon form)
+      const { data: ev } = await sb.from("event_settings").select("is_registration_open").eq("id", 1).maybeSingle();
+      if (ev && ev.is_registration_open === false) {
+        showAlert("Registrations are currently closed.", "error");
         setBusy(false);
         return;
       }
 
-      document.getElementById("tf-out-id").textContent = data.registration_id;
-      document.getElementById("tf-out-arena").textContent = data.arena;
-      document.getElementById("tf-out-team").textContent = data.team_name;
-      document.getElementById("tf-out-size").textContent = `${data.team_size} members`;
+      const { error } = await sb.from("techfest_registrations").insert([row]);
+      if (error) {
+        const msg = String(error.message || "");
+        if (error.code === "23505") {
+          showAlert(`This email is already registered for ${esc(NAME)}. If you need to change your details, please contact the organisers.`, "error");
+        } else if (error.code === "42P01" || error.code === "PGRST205" || /does not exist|schema cache/i.test(msg)) {
+          console.warn("techfest_registrations table missing - run supabase/techfest_registrations.sql once in the Supabase SQL editor.");
+          showAlert(`${esc(NAME)} registrations are opening soon. Please check back shortly.`, "error");
+        } else {
+          console.error("Registration insert failed:", error);
+          showAlert("We couldn't save your registration. Please check your details and try again.", "error");
+        }
+        setBusy(false);
+        return;
+      }
+
+      document.getElementById("tf-out-id").textContent = row.id;
+      document.getElementById("tf-out-arena").textContent = NAME;
+      document.getElementById("tf-out-team").textContent = row.team_name;
+      document.getElementById("tf-out-size").textContent = `${row.team_size} members`;
       form.style.display = "none";
       clearAlert();
       const success = document.getElementById("tf-success");
       success.classList.add("is-shown");
       success.scrollIntoView({ behavior: "smooth", block: "center" });
 
-      document.getElementById("tf-copy").addEventListener("click", (ev) => {
-        navigator.clipboard?.writeText(data.registration_id).then(() => {
-          ev.target.textContent = "Copied";
-          setTimeout(() => { ev.target.textContent = "Copy"; }, 1600);
+      document.getElementById("tf-copy").addEventListener("click", (ev2) => {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(row.id).then(() => {
+          ev2.target.textContent = "Copied";
+          setTimeout(() => { ev2.target.textContent = "Copy"; }, 1600);
         });
       });
     } catch (err) {
-      showAlert("Unable to reach the registration server. If running locally, make sure <strong>python server.py</strong> is running.", "error");
+      console.error(err);
+      showAlert("We couldn't reach the registration service. Please check your internet connection and try again.", "error");
       setBusy(false);
     }
   });

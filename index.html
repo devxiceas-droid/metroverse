@@ -27,9 +27,21 @@
   <link rel="stylesheet" href="metro-intro.css" />
   <link rel="stylesheet" href="styles.css" />
   <script>
-    if (window.matchMedia && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.documentElement.classList.add("mi-intro-active");
-    }
+    (function () {
+      var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var navEntry = window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType("navigation")[0];
+      var navType = navEntry ? navEntry.type : "";
+      var isBackForward = navType === "back_forward" || (window.performance && window.performance.navigation && window.performance.navigation.type === 2);
+      var seen = false;
+      try {
+        seen = sessionStorage.getItem("mh_metro_intro_seen") === "1";
+      } catch (_) {}
+      if (reduced || isBackForward || (seen && navType !== "reload")) {
+        document.documentElement.classList.add("mi-intro-skip");
+      } else {
+        document.documentElement.classList.add("mi-intro-active");
+      }
+    })();
   </script>
 </head>
 <!--  -->
@@ -47,8 +59,7 @@
 
     <!-- Controls: Optional Web Audio Synth + Skip Intro -->
     <div class="mi-controls">
-      <button type="button" class="mi-ctrl-btn" id="mi-sound-btn" aria-pressed="false"
-        aria-label="Toggle intro sound">
+      <button type="button" class="mi-ctrl-btn" id="mi-sound-btn" aria-pressed="false" aria-label="Toggle intro sound">
         <span id="mi-sound-label">SOUND OFF</span>
       </button>
       <button type="button" class="mi-ctrl-btn" id="mi-skip-btn" aria-label="Skip opening animation">
@@ -202,8 +213,6 @@
       <!-- Scene 4: Event Identity Details -->
       <div class="mi-meta">
         <span class="mi-meta-kicker">MINDHACK 2.0</span>
-        <span class="mi-meta-tagline">HACK THE FUTURE. BUILD THE IMPOSSIBLE.</span>
-        <span class="mi-meta-date">19 MARCH 2027</span>
       </div>
     </div>
   </div>
@@ -2243,7 +2252,5 @@
   <script src="metro-intro.js"></script>
   <script src="script.js"></script>
 </body>
-
-</html>
 
 </html>

@@ -13,6 +13,41 @@
   const TOTAL_DURATION_MS = 7200;
   const TRAIN_START_MS = 950;
   const TRAIN_END_MS = 3350;
+  const INTRO_SEEN_KEY = "mh_metro_intro_seen";
+
+  function markIntroSeen() {
+    try {
+      sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+    } catch (_) {}
+  }
+
+  function shouldSkipIntro() {
+    if (document.documentElement.classList.contains("mi-intro-skip")) return true;
+    const prefersReduced =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return true;
+
+    const navEntry =
+      window.performance &&
+      window.performance.getEntriesByType &&
+      window.performance.getEntriesByType("navigation")[0];
+    const navType = navEntry ? navEntry.type : "";
+    const isBackForward =
+      navType === "back_forward" ||
+      (window.performance &&
+        window.performance.navigation &&
+        window.performance.navigation.type === 2);
+    if (isBackForward) return true;
+
+    try {
+      if (sessionStorage.getItem(INTRO_SEEN_KEY) === "1" && navType !== "reload") {
+        return true;
+      }
+    } catch (_) {}
+
+    return false;
+  }
 
   function bootMetroIntro() {
     const overlay = document.getElementById("metro-intro");
@@ -21,14 +56,23 @@
       return;
     }
 
-    const prefersReduced =
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function hideOverlayImmediately() {
+      overlay.hidden = true;
+      overlay.classList.add("mi-exiting");
+      document.documentElement.classList.remove("mi-intro-active");
+      document.documentElement.classList.add("mi-intro-skip");
+      const lenis = window.MINDHACK_SCROLL && window.MINDHACK_SCROLL.lenis;
+      if (lenis) lenis.start();
+      window.MINDHACK_SCROLL && window.MINDHACK_SCROLL.refresh();
+    }
 
-    if (prefersReduced) {
-      finishImmediately();
+    if (shouldSkipIntro()) {
+      markIntroSeen();
+      hideOverlayImmediately();
       return;
     }
+
+    markIntroSeen();
 
     const canvas = document.getElementById("mi-canvas");
     const ctx = canvas ? canvas.getContext("2d") : null;
@@ -273,6 +317,7 @@
     function finishImmediately() {
       if (finished) return;
       finished = true;
+      markIntroSeen();
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("resize", onViewportResize);
       window.removeEventListener("keydown", onKeyDown);
@@ -286,8 +331,22 @@
       window.MINDHACK_SCROLL && window.MINDHACK_SCROLL.refresh();
       setTimeout(() => {
         overlay.hidden = true;
+        document.documentElement.classList.add("mi-intro-skip");
       }, 650);
     }
+
+    // If restored from browser bfcache (Back/Forward), ensure intro stays hidden
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) {
+        finished = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        clearTimeout(failsafeTimer);
+        if (audioCtx && audioCtx.state === "running") {
+          audioCtx.suspend().catch(() => {});
+        }
+        hideOverlayImmediately();
+      }
+    });
 
     function onKeyDown(e) {
       if (e.key === "Escape") finishImmediately();

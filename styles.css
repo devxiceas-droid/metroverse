@@ -258,6 +258,10 @@ html.lenis body {
   scroll-behavior: auto !important;
 }
 
+#hero {
+  scroll-margin-top: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

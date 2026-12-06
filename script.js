@@ -34,9 +34,6 @@
   let detectedFrameMs = 1000 / 60;
 
   let lenisInstance = null;
-  let rafLoopId = null;
-  let lastRawRafTime = 0;
-  let lenisVirtualClock = 0;
   let metricsRefreshTimer = null;
 
   const metricsCache = {
@@ -82,91 +79,7 @@
     },
   };
 
-  function recordFrameInterval(rawDt) {
-    // Filter genuine display vsync intervals (~2.5ms = 400Hz max up to ~25ms = 40Hz)
-    if (rawDt < 2.5 || rawDt > 25) return;
-
-    frameDeltas[frameIdx] = rawDt;
-    frameIdx = (frameIdx + 1) % FRAME_WINDOW_SIZE;
-    if (frameCount < FRAME_WINDOW_SIZE) frameCount++;
-    sampleCounter++;
-
-    // Classify display refresh tier periodically with zero heap allocation
-    if (frameCount >= 6 && (sampleCounter % 8 === 0 || frameCount === 6)) {
-      for (let i = 0; i < frameCount; i++) {
-        sortedDeltas[i] = frameDeltas[i];
-      }
-      // In-place insertion sort over <= 24 floats
-      for (let i = 1; i < frameCount; i++) {
-        const key = sortedDeltas[i];
-        let j = i - 1;
-        while (j >= 0 && sortedDeltas[j] > key) {
-          sortedDeltas[j + 1] = sortedDeltas[j];
-          j--;
-        }
-        sortedDeltas[j + 1] = key;
-      }
-
-      const medianDt = sortedDeltas[frameCount >> 1];
-      const instantHz = 1000 / medianDt;
-
-      let nextTier = 60;
-      if (instantHz >= 186) nextTier = 240;
-      else if (instantHz >= 132) nextTier = 144;
-      else if (instantHz >= 90) nextTier = 120;
-
-      detectedFrameMs = medianDt;
-      if (nextTier !== detectedHz) {
-        detectedHz = nextTier;
-        document.documentElement.dataset.refreshRate = String(nextTier);
-      }
-    }
-  }
-
-  function startLenisRafLoop() {
-    if (rafLoopId !== null) return;
-    lastRawRafTime = 0;
-
-    function rafTick(now) {
-      if (document.hidden) {
-        rafLoopId = null;
-        lastRawRafTime = 0;
-        return;
-      }
-
-      if (lastRawRafTime === 0) {
-        lastRawRafTime = now;
-        lenisVirtualClock = now;
-        lenisInstance?.raf(lenisVirtualClock);
-        rafLoopId = requestAnimationFrame(rafTick);
-        return;
-      }
-
-      const rawDt = now - lastRawRafTime;
-      lastRawRafTime = now;
-
-      // Guard duplicate sub-ms callbacks while allowing full 240Hz (~4.17ms) resolution
-      if (rawDt >= 0.5) {
-        recordFrameInterval(rawDt);
-        // Clamp spikes (>40ms) so waking from stalls/GC never teleports smooth inertia
-        const clampedDt = rawDt > 40 ? 40 : rawDt;
-        lenisVirtualClock += clampedDt;
-        lenisInstance?.raf(lenisVirtualClock);
-      }
-
-      rafLoopId = requestAnimationFrame(rafTick);
-    }
-
-    rafLoopId = requestAnimationFrame(rafTick);
-  }
-
-  function stopLenisRafLoop() {
-    if (rafLoopId !== null) {
-      cancelAnimationFrame(rafLoopId);
-      rafLoopId = null;
-    }
-    lastRawRafTime = 0;
-  }
+  /* Single RAF is managed internally by Lenis (autoRaf: true) to prevent duplicate loops */
 
   function measureScrollMetrics() {
     const domScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
@@ -423,38 +336,63 @@
     if (lenisInstance) {
       const maxLimit = lenisInstance.limit || Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       const clampedY = Math.max(0, Math.min(targetY, maxLimit));
-      const distance = Math.abs(clampedY - currentScroll);
-      const duration = typeof opts.duration === "number"
-        ? opts.duration
-        : Math.max(0.45, Math.min(1.05, distance / 2600));
+      const duration = typeof opts.duration === "number" ? opts.duration : 1.2;
 
       lenisInstance.scrollTo(clampedY, {
         immediate: !!opts.immediate,
         duration,
-        easing: (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
         onComplete: opts.onComplete,
       });
     } else {
       window.scrollTo({
         top: targetY,
-        behavior: opts.immediate ? "auto" : "smooth",
+        behavior: opts.immediate || metricsCache.prefersReducedMotion ? "auto" : "smooth",
       });
     }
   }
 
   function initLenisScroll() {
     document.documentElement.dataset.refreshRate = String(detectedHz);
+    const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    let fallbackAttached = false;
+    let fallbackScheduled = false;
 
-    if (typeof window.Lenis === "function") {
+    const onNativeScroll = () => {
+      if (!fallbackScheduled) {
+        fallbackScheduled = true;
+        requestAnimationFrame(() => {
+          syncScrollUI(window.scrollY);
+          fallbackScheduled = false;
+        });
+      }
+    };
+
+    const attachNativeFallback = () => {
+      if (fallbackAttached) return;
+      window.addEventListener("scroll", onNativeScroll, { passive: true });
+      fallbackAttached = true;
+    };
+
+    const detachNativeFallback = () => {
+      if (!fallbackAttached) return;
+      window.removeEventListener("scroll", onNativeScroll);
+      fallbackAttached = false;
+    };
+
+    const createLenis = () => {
+      if (lenisInstance || typeof window.Lenis !== "function") return;
+      if (motionQuery && motionQuery.matches) {
+        attachNativeFallback();
+        return;
+      }
+
+      detachNativeFallback();
       lenisInstance = new window.Lenis({
-        lerp: 0.068,
+        duration: 1.2,
         smoothWheel: true,
-        wheelMultiplier: 0.95,
-        syncTouch: false,
-        touchMultiplier: 1.4,
+        autoRaf: true,
+        anchors: true,
         autoResize: true,
-        autoRaf: false,
-        anchors: false,
         stopInertiaOnNavigate: true,
         respectReducedMotion: true,
         overscroll: true,
@@ -462,33 +400,34 @@
 
       lenisInstance.on("scroll", ({ scroll }) => {
         syncScrollUI(scroll);
-      });
-
-      startLenisRafLoop();
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-          stopLenisRafLoop();
-        } else {
-          startLenisRafLoop();
+        if (window.ScrollTrigger && typeof window.ScrollTrigger.update === "function") {
+          window.ScrollTrigger.update();
         }
       });
-    } else {
-      // Fallback native scroll listener if Lenis script failed to load
-      let fallbackScheduled = false;
-      window.addEventListener(
-        "scroll",
-        () => {
-          if (!fallbackScheduled) {
-            fallbackScheduled = true;
-            requestAnimationFrame(() => {
-              syncScrollUI(window.scrollY);
-              fallbackScheduled = false;
-            });
+    };
+
+    const destroyLenis = () => {
+      if (lenisInstance) {
+        lenisInstance.destroy();
+        lenisInstance = null;
+      }
+      attachNativeFallback();
+    };
+
+    if (typeof window.Lenis === "function") {
+      createLenis();
+      if (motionQuery && typeof motionQuery.addEventListener === "function") {
+        motionQuery.addEventListener("change", (e) => {
+          metricsCache.prefersReducedMotion = e.matches;
+          if (e.matches) {
+            destroyLenis();
+          } else {
+            createLenis();
           }
-        },
-        { passive: true }
-      );
+        });
+      }
+    } else {
+      attachNativeFallback();
     }
 
     window.addEventListener("resize", () => scheduleMetricsRefresh(), { passive: true });
@@ -817,18 +756,7 @@
       });
     });
 
-    // ── Unified Internal Hash Link Handling (Top Nav, Hero CTA, Scroll Cue, Footer)
-    document.addEventListener("click", (e) => {
-      const link = e.target.closest('a[href^="#"]');
-      if (!link) return;
-      const rawHref = link.getAttribute("href");
-      if (!rawHref || rawHref.length <= 1) return;
-      const targetId = rawHref.slice(1);
-      if (!document.getElementById(targetId)) return;
-
-      e.preventDefault();
-      scrollToTarget(targetId);
-    });
+    // Internal <a href="#..."> links are handled natively by Lenis (anchors: true)
 
     syncScrollUI(lenisInstance ? lenisInstance.scroll : window.scrollY);
   }
@@ -1771,7 +1699,7 @@
           <div class="hl-modal-header">
             <span class="hl-modal-badge">TECHNICAL ARENA</span>
             <h2 class="hl-modal-title">TECHFEST</h2>
-            <p class="hl-modal-lead">A celebration of technology, creativity and competitive spirit. Explore exciting technical challenges and showcase your skills through interactive competitions.</p>
+            <p class="hl-modal-lead">Three competition arenas at Metroverse: Prompt2Pixel, Formula X, and Crickverse.</p>
           </div>
 
           <div class="hl-modal-section">
@@ -1779,64 +1707,34 @@
             <div class="hl-activities-grid">
               <article class="hl-activity-card">
                 <div class="hl-activity-header">
-                  <span class="hl-activity-tag">Activity A</span>
-                  <h4 class="hl-activity-title">Prompt Engineering Competition</h4>
+                  <span class="hl-activity-tag">Arena 01</span>
+                  <h4 class="hl-activity-title">Prompt2Pixel</h4>
                 </div>
-                <p class="hl-activity-desc">Challenge your ability to communicate with AI. Design creative, precise and effective prompts to generate impressive results and solve interesting challenges.</p>
-                <ul class="hl-activity-points" role="list">
-                  <li>Creativity and prompt design.</li>
-                  <li>AI-powered problem-solving.</li>
-                  <li>Accuracy and effectiveness.</li>
-                  <li>Creative output evaluation.</li>
-                </ul>
+                <p class="hl-activity-desc">An AI poster design competition. Turn a theme into a striking poster by pairing sharp prompts with real design sense: composition, typography and story.</p>
               </article>
 
               <article class="hl-activity-card">
                 <div class="hl-activity-header">
-                  <span class="hl-activity-tag">Activity B</span>
-                  <h4 class="hl-activity-title">Tech Quiz</h4>
+                  <span class="hl-activity-tag">Arena 02</span>
+                  <h4 class="hl-activity-title">Formula X</h4>
                 </div>
-                <p class="hl-activity-desc">Put your technical knowledge to the test through an engaging quiz covering programming, technology, computer science and emerging innovations.</p>
-                <ul class="hl-activity-points" role="list">
-                  <li>Technology knowledge.</li>
-                  <li>Logical thinking.</li>
-                  <li>Programming concepts.</li>
-                  <li>Emerging technology.</li>
-                </ul>
+                <p class="hl-activity-desc">High-octane robotics as autonomous and manual bots race across custom obstacle courses. Test motor torque, steering precision and sensor telemetry.</p>
               </article>
 
               <article class="hl-activity-card">
                 <div class="hl-activity-header">
-                  <span class="hl-activity-tag">Activity C</span>
-                  <h4 class="hl-activity-title">Robo Race</h4>
+                  <span class="hl-activity-tag">Arena 03</span>
+                  <h4 class="hl-activity-title">Crickverse</h4>
                 </div>
-                <p class="hl-activity-desc">Experience the excitement of robotics through a competitive racing challenge. Test speed, control and precision while navigating the race course.</p>
-                <ul class="hl-activity-points" role="list">
-                  <li>Robot navigation.</li>
-                  <li>Speed and control.</li>
-                  <li>Precision challenges.</li>
-                  <li>Competitive racing.</li>
-                </ul>
-              </article>
-
-              <article class="hl-activity-card">
-                <div class="hl-activity-header">
-                  <span class="hl-activity-tag">Activity D</span>
-                  <h4 class="hl-activity-title">E-Sports</h4>
-                </div>
-                <p class="hl-activity-desc">Bring your gaming skills to the competition arena. Compete against other participants, demonstrate strategy and enjoy an exciting esports experience.</p>
-                <ul class="hl-activity-points" role="list">
-                  <li>Competitive gaming.</li>
-                  <li>Strategy and teamwork.</li>
-                  <li>Skill-based challenges.</li>
-                  <li>Tournament experience.</li>
-                </ul>
+                <p class="hl-activity-desc">A brand-new, three-round cricket challenge arriving at MindHack 2.0 Techfest. Team registration is open.</p>
               </article>
             </div>
           </div>
 
-          <div class="hl-modal-footer-note">
-            <p>Specific schedules and tournament formats will be officially announced prior to the event.</p>
+          <div class="hl-modal-actions">
+            <a href="techfest.html" class="hl-btn hl-btn-primary">
+              Open Full Techfest Page
+            </a>
           </div>
         </div>`;
     }

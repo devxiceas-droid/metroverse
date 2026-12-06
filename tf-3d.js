@@ -1,5 +1,5 @@
 /**
- * MindHack 2.0 — TECHFEST 3D objects (ES module, Three.js r160 via import map)
+ * MindHack 2.0 — TECHFEST 3D objects (v3 brand palette; Three.js r160 via import map)
  * (classic script + dynamic import)
  * Procedural glossy/iridescent objects — no model files to download.
  *
@@ -67,12 +67,12 @@ function makeChevron() {
   s.moveTo(-0.62, 0.82); s.lineTo(-0.16, 0.82); s.lineTo(0.58, 0);
   s.lineTo(-0.16, -0.82); s.lineTo(-0.62, -0.82); s.lineTo(0.12, 0); s.closePath();
   const chev = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.34, ...BEVEL }),
-    glossy("chev", "#8f5bff", { metalness: 0.1, roughness: 0.1 }));
+    glossy("chev", "#4C5DD7", { metalness: 0.12, roughness: 0.1 }));
   chev.geometry.center();
   chev.position.x = -0.35;
   const cur = new THREE.Shape();
   cur.moveTo(0, 0); cur.lineTo(0.78, 0); cur.lineTo(0.78, 0.2); cur.lineTo(0, 0.2); cur.closePath();
-  const cursor = new THREE.Mesh(new THREE.ExtrudeGeometry(cur, { depth: 0.34, ...BEVEL }), glossy("cursor", "#e254ff"));
+  const cursor = new THREE.Mesh(new THREE.ExtrudeGeometry(cur, { depth: 0.34, ...BEVEL }), glossy("cursor", "#FF0090"));
   cursor.geometry.center();
   cursor.position.set(0.72, -0.72, 0);
   cursor.userData.blink = true;
@@ -80,7 +80,7 @@ function makeChevron() {
   return g;
 }
 
-function makeGear(teeth = 12, rOuter = 1, rInner = 0.8, hole = 0.3, color = "#6d7cff", key = "gear") {
+function makeGear(teeth = 12, rOuter = 1, rInner = 0.8, hole = 0.3, color = "#4C5DD7", key = "gear") {
   const s = new THREE.Shape();
   const step = (Math.PI * 2) / teeth;
   for (let i = 0; i < teeth; i++) {
@@ -107,60 +107,120 @@ function makeGear(teeth = 12, rOuter = 1, rInner = 0.8, hole = 0.3, color = "#6d
 }
 
 function makeBall() {
+  // Cricket ball: crimson leather + raised cream seam with two rows of stitching.
+  // The seam group spins about its own axis, so the stitches visibly travel (a "delivered" ball).
   const g = new THREE.Group();
   const r = 0.85;
-  g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 40, 28), glossy("ball", "#c0164f", { metalness: 0.1, roughness: 0.22 })));
-  const seamMat = glossy("seam", "#f5f0ff", { metalness: 0.05, roughness: 0.35, iridescence: 0.4 });
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32),
+    glossy("ball", "#A30E3B", { metalness: 0.05, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.3, iridescence: 0.2 })));
+  const cream = glossy("seam", "#FFEDF7", { metalness: 0, roughness: 0.5, clearcoat: 0.2, iridescence: 0 });
   const seam = new THREE.Group();
-  seam.add(new THREE.Mesh(new THREE.TorusGeometry(r * 1.004, 0.03, 8, 72), seamMat));
-  [-0.075, 0.075].forEach((d) => {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(Math.sqrt(r * r - d * d) * 1.006, 0.012, 6, 72), seamMat);
-    ring.position.z = d;
-    seam.add(ring);
+  seam.add(new THREE.Mesh(new THREE.TorusGeometry(r * 1.0, 0.04, 10, 112), cream));
+  const STITCHES = 46;
+  const stitchGeo = new THREE.BoxGeometry(0.075, 0.02, 0.026);
+  const stitches = new THREE.InstancedMesh(stitchGeo, cream, STITCHES * 2);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), pos = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  let n = 0;
+  [-1, 1].forEach((side) => {
+    const off = 0.085 * side;                                // rows either side of the seam
+    const rr = Math.sqrt(r * r - off * off) * 1.012;
+    for (let i = 0; i < STITCHES; i++) {
+      const a = (i / STITCHES) * Math.PI * 2;
+      pos.set(Math.cos(a) * rr, Math.sin(a) * rr, off);
+      e.set(0, 0, a + Math.PI / 2 + 0.55 * side);              // angled like real stitching
+      q.setFromEuler(e);
+      m4.compose(pos, q, one);
+      stitches.setMatrixAt(n++, m4);
+    }
   });
-  seam.rotation.set(0.35, 0.9, 0);
-  g.add(seam);
+  seam.add(stitches);
+  const tilt = new THREE.Group();                            // seam shows as a band across the ball
+  tilt.rotation.set(1.05, 0.35, 0);
+  tilt.add(seam);
+  g.add(tilt);
+  g.userData.seam = seam;
   return g;
 }
 
 function makeRings() {
   const g = new THREE.Group();
-  ["#d946ef", "#8f5bff", "#22d3ee"].forEach((c, i) => {
+  ["#C231C9", "#4C5DD7", "#2475AC"].forEach((c, i) => {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62 + i * 0.26, 0.055, 14, 84), glossy("ring" + i, c));
     ring.rotation.set(Math.PI / 2.4 + i * 0.5, i * 0.7, 0);
     ring.userData.spin = 0.9 + i * 0.35; // rad/s
     g.add(ring);
   });
-  g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 2), glossy("core", "#f0c4ff", { metalness: 0.05, roughness: 0.08 })));
+  g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 2), glossy("core", "#FFEDF7", { metalness: 0.05, roughness: 0.08 })));
+  return g;
+}
+
+function makePixels() {
+  // Diamond of pixel tiles, after the official Prompt2Pixel mark (13 tiles, centre = the "spark")
+  const g = new THREE.Group();
+  const cells = [[0, 2], [-1, 1], [0, 1], [1, 1], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-1, -1], [0, -1], [1, -1], [0, -2]];
+  const shades = ["pxA", "pxB", "pxC"];
+  const colors = { pxA: "#FFEDF7", pxB: "#C231C9", pxC: "#4C5DD7", pxCore: "#FF0090" };
+  const geo = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+  cells.forEach(([x, y], i) => {
+    const key = x === 0 && y === 0 ? "pxCore" : shades[(Math.abs(x) + Math.abs(y)) % 3];
+    const m = new THREE.Mesh(geo, glossy(key, colors[key], { metalness: 0.2, roughness: 0.14 }));
+    m.position.set(x * 0.58, y * 0.58, 0);
+    m.userData.wave = (Math.abs(x) + Math.abs(y)) * 0.55 + i * 0.05;
+    g.add(m);
+  });
+  return g;
+}
+
+function makeStumps() {
+  // Three stumps + two bails (after the official Crickverse crest)
+  const g = new THREE.Group();
+  const wood = glossy("stump", "#FFEDF7", { metalness: 0.05, roughness: 0.3, iridescence: 0.5 });
+  const band = glossy("stumpBand", "#4C5DD7", { metalness: 0.2, roughness: 0.2 });
+  const stumpGeo = new THREE.CylinderGeometry(0.075, 0.075, 2.1, 20);
+  const bandGeo = new THREE.CylinderGeometry(0.079, 0.079, 0.16, 20);
+  [-0.34, 0, 0.34].forEach((x) => {
+    const st = new THREE.Mesh(stumpGeo, wood); st.position.set(x, 0, 0); g.add(st);
+    const b = new THREE.Mesh(bandGeo, band); b.position.set(x, 0.55, 0); g.add(b);
+  });
+  const bailGeo = new THREE.CapsuleGeometry(0.045, 0.24, 6, 12);
+  [-0.17, 0.17].forEach((x) => {
+    const bail = new THREE.Mesh(bailGeo, glossy("bail", "#C231C9", { metalness: 0.2, roughness: 0.15 }));
+    bail.rotation.z = Math.PI / 2; bail.position.set(x, 1.1, 0); bail.userData.bail = x;
+    g.add(bail);
+  });
   return g;
 }
 
 const BUILDERS = {
   chevron: makeChevron,
   gear: () => makeGear(),
-  gearSmall: () => makeGear(9, 0.62, 0.48, 0.18, "#d946ef", "gearSmall"),
+  gearSmall: () => makeGear(9, 0.62, 0.48, 0.18, "#C231C9", "gearSmall"),
   ball: makeBall,
   rings: makeRings,
+  pixels: makePixels,
+  stumps: makeStumps,
 };
 
 /* ── Layouts: [builder, x, y, z, scale, depth, mode] ──────── */
 const LAYOUTS = {
   techfest: {
-    // Heading occupies roughly y ∈ [0.35, 1.7]; every object stays below it
-    wide: [["chevron", -3.0, -0.5, 0, 0.9, 0.9], ["gear", 3.05, -0.95, -0.4, 0.92, 1.1], ["ball", 0.35, -1.45, 0.6, 0.64, 1.1], ["rings", -0.7, -0.45, -1.6, 0.5, 0.6]],
-    tall: [["chevron", -0.72, -0.15, 0, 0.55, 0.6], ["gear", 0.78, 1.0, -0.4, 0.5, 0.7], ["ball", 0.72, -0.95, 0.6, 0.46, 0.8]],
+    // Big objects sit BEHIND the title; at most 25% of each may tuck under it (fitBand)
+    wide: [["chevron", -2.75, -0.4, -0.6, 1.45, 0.9], ["ball", 0.0, -1.2, 0.6, 1.2, 1.1], ["gear", 3.2, -0.4, -0.8, 1.5, 1.1],
+           // two depth accents floating ABOVE and BEHIND the title ("float": exempt from the 75% rule)
+           ["rings", -1.75, 1.6, -3.2, 0.85, 0.4, "float"], ["pixels", 2.2, 1.85, -3.4, 0.58, 0.4, "float"]],
+    tall: [["chevron", -0.72, -0.15, 0, 0.72, 0.6], ["gear", 0.78, 1.0, -0.4, 0.66, 0.7], ["ball", 0.72, -0.95, 0.6, 0.6, 0.8]],
   },
   prompt: {
-    wide: [["chevron", 2.4, -0.45, 0, 1.75, 1], ["rings", -3.3, -1.2, -1.5, 0.5, 0.6]],
-    tall: [["chevron", 0.35, 0.2, 0, 0.75, 0.7]],
+    wide: [["pixels", 2.35, -0.85, 0, 1.5, 1], ["chevron", -3.2, -1.25, -1.2, 0.9, 0.6]],
+    tall: [["pixels", 0.3, -0.1, 0, 0.68, 0.7]],
   },
   robo: {
-    wide: [["gear", 2.35, -0.55, 0, 1.3, 1], ["gearSmall", 3.95, 0.85, 0.2, 0.95, 1.2, "counter"]],
-    tall: [["gear", 0.2, 0.3, 0, 0.75, 0.7], ["gearSmall", 0.98, -0.72, 0.2, 0.45, 0.8, "counter"]],
+    wide: [["gear", 1.85, -0.55, 0, 2.05, 1], ["gearSmall", -1.45, -1.1, 0.2, 1.5, 1.2, "counter"]],
+    tall: [["gear", 0.4, 0.4, 0, 0.98, 0.7], ["gearSmall", -0.85, -1.05, 0.2, 0.6, 0.8, "counter"]],
   },
   crick: {
-    wide: [["ball", 2.3, -0.4, 0.3, 1.5, 1], ["rings", 2.3, -0.4, -0.3, 1.45, 0.6]],
-    tall: [["ball", 0.25, 0.2, 0.3, 0.72, 0.7], ["rings", 0.25, 0.2, -0.3, 0.7, 0.5]],
+    wide: [["stumps", 0.6, -0.55, -1.2, 1.65, 0.6], ["ball", 3.55, -0.9, 0.6, 1.35, 1.1]],
+    tall: [["stumps", -0.7, -0.35, -1.0, 0.92, 0.5], ["ball", 0.8, -0.55, 0.5, 0.72, 0.8]],
   },
 };
 
@@ -170,7 +230,7 @@ function setupScene(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
   pmrem.dispose();
-  [[0xb600a8, 14, [-4, 3, 3]], [0x22d3ee, 9, [5, -2, 2]], [0x873bff, 12, [0, 4, -4]]].forEach(([c, i, p]) => {
+  [[0xFF0090, 13, [-4, 3, 3]], [0x2475AC, 11, [5, -2, 2]], [0x4C5DD7, 12, [0, 4, -4]]].forEach(([c, i, p]) => {
     const l = new THREE.PointLight(c, i, 20, 1.6);
     l.position.set(...p);
     scene.add(l);
@@ -218,9 +278,55 @@ function mountHero(canvas) {
       obj.scale.setScalar(s);
       obj.rotation.set(0.25, -0.35 + idx * 0.4, 0);
       world.add(obj);
-      return { obj, name, base: new THREE.Vector3(x, y, z), depth, phase: idx * 1.7, dir: mode === "counter" ? -1 : 1 };
+      return { obj, name, base: new THREE.Vector3(x, y, z), base0: new THREE.Vector3(x, y, z), scale: s, scale0: s, free: mode === "float", delay: idx * 0.12, depth, phase: idx * 1.7, dir: mode === "counter" ? -1 : 1 };
     });
   }
+
+  /* At most 25% of any object may tuck behind the hero title (measured live), and it
+     keeps clear of the bottom text. Objects keep their full size whenever the band allows. */
+  const RADIUS = { chevron: 0.95, gear: 1.03, gearSmall: 0.64, ball: 0.92, rings: 1.2, pixels: 1.42, stumps: 1.12 };
+  const topEl = canvas.parentElement.querySelector(".tf-hero-title") || canvas.parentElement.querySelector(".tf-hero-top");
+  const subEl = canvas.parentElement.querySelector(".tf-hero-sub");
+  const botEl = canvas.parentElement.querySelector(".tf-hero-bottom");
+  const VISIBLE = 0.75;
+  function fitBand() {
+    if (!items.length || !topEl || !botEl) return;
+    const c = canvas.getBoundingClientRect();
+    if (!c.height) return;
+    const titleBottom = Math.max(topEl.getBoundingClientRect().bottom, subEl ? subEl.getBoundingClientRect().bottom : 0);
+    const yTop = titleBottom - c.top;
+    const yBot = botEl.getBoundingClientRect().top - c.top;
+    const tanH = Math.tan((camera.fov * Math.PI) / 360);
+    for (const it of items) {
+      if (it.free) continue;
+      const visH = 2 * tanH * (camera.position.z - it.base0.z);
+      const toWorld = (py) => (0.5 - py / c.height) * visH;
+      const bandTop = toWorld(yTop), bandBot = toWorld(yBot);
+      const move = 0.2 + 0.16 * it.depth + 0.08;                  // bob + pointer + tilt travel
+      const R0 = (RADIUS[it.name] || 1) * it.scale0;
+      const allowIn = 2 * R0 * (1 - VISIBLE);                     // 15% of the diameter
+      const need = 2 * R0 - allowIn + 1.5 * move;
+      const room = bandTop - bandBot;
+      const k = room >= need ? 1 : Math.max(0.5, (room - 1.5 * move) / (2 * R0 - allowIn));  // only on very short screens
+      it.scale = it.scale0 * k;
+      const R = R0 * k;
+      const hi = bandTop + 2 * R * (1 - VISIBLE) - R - move;      // top edge at most 15% into title
+      const lo = bandBot + R + move * 0.5;                        // stay above the bottom text
+      it.base.y = Math.min(hi, Math.max(lo, it.base0.y));
+    }
+  }
+  window.addEventListener("tf:layout", () => { fitBand(); draw(elapsed, 0); });
+  if ("ResizeObserver" in window && topEl) new ResizeObserver(() => fitBand()).observe(topEl);
+  // QA hook: projected circles of every object (used by automated checks)
+  window.__tfObjects = () => {
+    const c = canvas.getBoundingClientRect();
+    return items.map((it) => {
+      const v = it.obj.getWorldPosition(new THREE.Vector3()).project(camera);
+      const visH = 2 * Math.tan((camera.fov * Math.PI) / 360) * (camera.position.z - it.obj.position.z);
+      return { name: it.name, free: it.free, x: c.left + (v.x + 1) / 2 * c.width, y: c.top + (1 - v.y) / 2 * c.height,
+               r: (RADIUS[it.name] || 1) * it.obj.scale.x / visH * c.height };
+    });
+  };
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -230,11 +336,13 @@ function mountHero(canvas) {
     camera.position.z = 9 * (camera.aspect < 1 ? 1.15 : 1);
     camera.updateProjectionMatrix();
     build(camera.aspect);
-    if (reduceMotion || !running) draw(elapsed, 0);
+    fitBand();
+    draw(elapsed, 0);                       // redraw in the same frame: no blank flash
   }
 
   const tilt = { x: 0, y: 0 };
   let elapsed = 0;
+  let spawnT = 0;                 // seconds since the scene first appeared
 
   function draw(t, dt) {
     // Ease toward pointer + an always-on slow sway so the scene breathes when idle
@@ -245,21 +353,38 @@ function mountHero(canvas) {
 
     for (const it of items) {
       const { obj, base, depth, phase, name, dir } = it;
+      // spawn: scale 0 -> 1 with a soft overshoot, rising 0.6 units, staggered per object
+      let k = 1;
+      if (!reduceMotion && spawnT < 2) {
+        const u = Math.min(1, Math.max(0, (spawnT - it.delay) / 0.85));
+        const c1 = 1.5, c3 = c1 + 1;
+        k = u === 0 ? 0 : 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);   // easeOutBack
+      }
+      obj.scale.setScalar(it.scale * Math.max(0.0001, k));
       obj.position.x = base.x + pointer.x * 0.22 * depth;
-      obj.position.y = base.y + Math.sin(t * 1.1 + phase) * 0.2 - pointer.y * 0.16 * depth;
+      obj.position.y = base.y + Math.sin(t * 1.1 + phase) * 0.2 - pointer.y * 0.16 * depth - (1 - Math.min(1, k)) * 0.6;
       if (name.startsWith("gear")) {
         obj.rotation.z += dir * 0.75 * dt;                       // clearly spinning
         obj.rotation.y = -0.45 + Math.sin(t * 0.5 + phase) * 0.22;
       } else if (name === "rings") {
         for (const c of obj.children) if (c.userData.spin) c.rotation.z += c.userData.spin * dt;
         obj.rotation.y += 0.25 * dt;
+      } else if (name === "pixels") {                            // tiles ripple outward from the core
+        obj.rotation.y = Math.sin(t * 0.6 + phase) * 0.5;
+        obj.rotation.x = 0.2 + Math.sin(t * 0.45 + phase) * 0.12;
+        for (const c of obj.children) c.position.z = Math.sin(t * 2.2 - c.userData.wave) * 0.22;
+      } else if (name === "stumps") {                            // gentle sway, bails bobbing
+        obj.rotation.y = -0.35 + Math.sin(t * 0.45 + phase) * 0.3;
+        obj.rotation.z = Math.sin(t * 0.6 + phase) * 0.04;
+        for (const c of obj.children) if (c.userData.bail !== undefined) c.position.y = 1.1 + Math.abs(Math.sin(t * 1.6 + c.userData.bail * 9)) * 0.08;
       } else if (name === "ball") {
-        obj.rotation.y += 0.9 * dt;
-        obj.rotation.x = 0.25 + Math.sin(t * 0.7 + phase) * 0.2;
+        if (obj.userData.seam) obj.userData.seam.rotation.z += 1.7 * dt;   // stitches travel round
+        obj.rotation.y = Math.sin(t * 0.5 + phase) * 0.35;
+        obj.rotation.x = 0.15 + Math.sin(t * 0.7 + phase) * 0.12;
       } else {                                                   // chevron: rock + blink
         obj.rotation.y = Math.sin(t * 0.8 + phase) * 0.55;
         obj.rotation.x = 0.2 + Math.sin(t * 0.6 + phase) * 0.15;
-        for (const m of obj.children) if (m.userData.blink) m.visible = Math.floor(t * 1.8) % 2 === 0;
+        for (const m of obj.children) if (m.userData.blink) m.scale.x = 0.85 + 0.15 * (0.5 + 0.5 * Math.sin(t * 3));  // smooth pulse, never disappears
       }
     }
     renderer.render(scene, camera);
@@ -276,6 +401,7 @@ function mountHero(canvas) {
         ratio = Math.max(0.75, +(ratio - 0.25).toFixed(2));
         renderer.setPixelRatio(ratio);
         renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+        draw(elapsed, 0);
       }
       sampled = 0;
       slowFrames = 0;
@@ -289,6 +415,7 @@ function mountHero(canvas) {
     last = now;
     const dt = Math.min(dtMs, 50) / 1000;                       // clamp: no teleports after stalls
     elapsed += dt;
+    spawnT += dt;
     draw(elapsed, dt);
     adapt(dtMs);
     raf = requestAnimationFrame(loop);
@@ -320,7 +447,7 @@ function mountHero(canvas) {
      already-compiled shaders, so it costs a few ms instead of a second context. */
   const snapCam = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   snapCam.position.set(0, 0, 5);
-  const SNAP_SCALE = { chevron: 1.2, gear: 1.3, ball: 1.5, rings: 1.15 };
+  const SNAP_SCALE = { chevron: 1.2, gear: 1.3, ball: 1.35, rings: 1.15, pixels: 0.95 };
 
   // Renders ONE object, copies the pixels into a 2D canvas (fast, same task), restores
   // the hero immediately; PNG encoding then happens asynchronously off the frame.
@@ -382,7 +509,7 @@ function boot() {
       // Make them shortly before their section scrolls into view, during idle time
       const run = () => fillOrbs(hero, orbs);
       if ("IntersectionObserver" in window) {
-        const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { io.disconnect(); run(); } }, { rootMargin: "900px 0px" });
+        const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { io.disconnect(); run(); } }, { rootMargin: "250px 0px" });
         io.observe(orbs[0].parentElement);
       } else run();
     }
@@ -393,6 +520,6 @@ function boot() {
   }
 }
 
-if (document.readyState === "complete") boot();
-else window.addEventListener("load", boot, { once: true });
+// Deferred script: the DOM is ready, so start now instead of waiting for images/fonts.
+boot();
 })();
