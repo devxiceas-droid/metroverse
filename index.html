@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="side-rays.css" />
   <link rel="stylesheet" href="metro-intro.css" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="metro-nexus.css" />
   <link rel="stylesheet" href="mind-ai.css" />
   <script>
     (function () {
@@ -165,14 +166,12 @@
       <div class="mi-collab-row" aria-label="Impact College, Metroverse, and Ascent Club">
         <div class="mi-brand-item mi-brand-left">
           <img src="impact-logo.png" alt="Impact College" class="mi-logo-side" decoding="async" />
-          <span class="mi-brand-label">Impact College</span>
         </div>
         <div class="mi-brand-item mi-brand-mid">
           <img src="metroverse-logo.png" alt="Metroverse" class="mi-logo-center" decoding="async" />
         </div>
         <div class="mi-brand-item mi-brand-right">
           <img src="ascent-logo.png" alt="Ascent Club" class="mi-logo-side" decoding="async" />
-          <span class="mi-brand-label">Ascent Club</span>
         </div>
       </div>
 
@@ -919,48 +918,260 @@
 
 
   <!-- ══════════════════════════════════════════════════════════
-     ABOUT
+     ABOUT — METROVERSE: THE NEXUS
 ══════════════════════════════════════════════════════════ -->
-  <section class="section about-section" id="about" aria-labelledby="about-title">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title" id="about-title">What is METROVERSE?</h2>
+  <section class="section about-section nx-section" id="about" aria-labelledby="about-title">
+    <!-- Section Entry / Exit Transitions -->
+    <div class="nx-edge-top" aria-hidden="true">
+      <span class="nx-edge-line"></span>
+      <span class="nx-corner-mark nx-corner-mark--tl"></span>
+      <span class="nx-corner-mark nx-corner-mark--tr"></span>
+    </div>
+    <div class="nx-edge-bottom" aria-hidden="true">
+      <span class="nx-exit-pathway"></span>
+    </div>
+
+    <!-- Layered Section-Specific Nexus Background -->
+    <div class="nx-bg" aria-hidden="true">
+      <div class="nx-bg-grid"></div>
+      <div class="nx-bg-ambient"></div>
+      <div class="nx-watermark">NEXUS</div>
+      <svg class="nx-bg-rings" viewBox="0 0 400 400" fill="none">
+        <g class="nx-bg-ring-spin">
+          <circle cx="200" cy="200" r="184" stroke="rgba(168, 85, 247, 0.25)" stroke-width="1" stroke-dasharray="28 14 8 14" />
+          <circle cx="200" cy="200" r="138" stroke="rgba(34, 211, 238, 0.2)" stroke-width="1" stroke-dasharray="14 10" />
+        </g>
+        <circle cx="200" cy="200" r="96" stroke="rgba(135, 59, 255, 0.16)" stroke-width="0.8" />
+      </svg>
+      <div class="nx-bg-scan"></div>
+      <div class="nx-hud-meta">
+        <span class="nx-hud-dot"></span>
+        <span>NODE_GRID // 04 ACTIVE</span>
+      </div>
+    </div>
+
+    <div class="container nx-container">
+      <!-- Cinematic Heading Reveal -->
+      <div class="nx-header">
+        <div class="nx-eyebrow">
+          <span class="nx-eyebrow-pulse" aria-hidden="true"></span>
+          <span>NEXUS SYSTEM // 01 — MISSION OVERVIEW</span>
+        </div>
+        <div class="nx-title-wrap">
+          <span class="nx-title-ghost" aria-hidden="true">What is METROVERSE?</span>
+          <h2 class="nx-title" id="about-title">What is <span class="nx-title-accent">METROVERSE</span>?</h2>
+          <span class="nx-title-scan" aria-hidden="true"></span>
+        </div>
+        <div class="nx-title-rule" aria-hidden="true"></div>
       </div>
 
-      <div class="about-grid">
-        <div class="about-text">
-          <p class="about-lead">
-            MindHack 2.0 is the flagship intercollegiate hackathon designed to bring together the
-            brightest student innovators, developers, designers, and problem-solvers under one roof.
-          </p>
-          <p>
-            Building on the success of its first edition, MindHack 2.0 raises the bar with an
-            expanded set of challenge domains, an enriched mentorship programme, and an even bigger
-            stage for student ideas to come to life.
-          </p>
-          <p>
-            Over 24 hours of relentless innovation, teams will tackle real-world problems, build
-            working prototypes, and present their solutions to an expert jury — competing for
-            recognition, prizes, and invaluable industry connections.
-          </p>
+      <div class="nx-grid">
+        <!-- Left: Mission Overview Dossier Panel -->
+        <div class="nx-dossier">
+          <span class="nx-bracket nx-bracket--tl" aria-hidden="true"></span>
+          <span class="nx-bracket nx-bracket--tr" aria-hidden="true"></span>
+          <span class="nx-bracket nx-bracket--bl" aria-hidden="true"></span>
+          <span class="nx-bracket nx-bracket--br" aria-hidden="true"></span>
+
+          <div class="nx-dossier-bar">
+            <span class="nx-dossier-label">MISSION OVERVIEW</span>
+            <span class="nx-dossier-status">BRIEFING ACTIVE</span>
+          </div>
+
+          <div class="nx-dossier-body">
+            <div class="nx-dossier-track" aria-hidden="true">
+              <div class="nx-dossier-beam"></div>
+            </div>
+
+            <div class="nx-dossier-item nx-dossier-item--lead" data-node="0">
+              <span class="nx-dossier-node" aria-hidden="true"></span>
+              <p>
+                MindHack 2.0 is the flagship intercollegiate hackathon designed to bring together the
+                <span class="nx-hl">brightest student innovators</span>, developers, designers, and problem-solvers under one roof.
+              </p>
+            </div>
+
+            <div class="nx-dossier-item" data-node="1">
+              <span class="nx-dossier-node" aria-hidden="true"></span>
+              <p>
+                Building on the success of its first edition, MindHack 2.0 raises the bar with an
+                <span class="nx-hl">expanded set of challenge domains</span>, an enriched mentorship programme, and an even bigger
+                stage for student ideas to come to life.
+              </p>
+            </div>
+
+            <div class="nx-dossier-item" data-node="2">
+              <span class="nx-dossier-node" aria-hidden="true"></span>
+              <p>
+                Over <span class="nx-hl">24 hours of relentless innovation</span>, teams will tackle real-world problems, build
+                working prototypes, and present their solutions to an <span class="nx-hl">expert jury</span> — competing for
+                recognition, prizes, and invaluable industry connections.
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div class="about-stats">
-          <div class="stat-card">
-            <span class="stat-number" id="stat-hours">24</span>
-            <span class="stat-label">Hours of Hacking</span>
+        <!-- Right: Nexus Statistic Dashboard & Energy Network -->
+        <div class="nx-dashboard" id="nx-dashboard">
+          <!-- Dynamic Inline SVG Circuit Network -->
+          <div class="nx-circuit-layer" aria-hidden="true">
+            <svg class="nx-circuit-svg" id="nx-circuit-svg" preserveAspectRatio="none"></svg>
           </div>
-          <div class="stat-card">
-            <span class="stat-number">6+</span>
-            <span class="stat-label">Challenge Domains</span>
+
+          <!-- Central Nexus Energy Core -->
+          <div class="nx-core" id="nx-core" aria-hidden="true">
+            <svg class="nx-core-svg" viewBox="0 0 52 52" fill="none">
+              <defs>
+                <radialGradient id="nx-core-grad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#f0fdff" />
+                  <stop offset="40%" stop-color="#22d3ee" />
+                  <stop offset="78%" stop-color="#873bff" />
+                  <stop offset="100%" stop-color="#873bff" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle class="nx-core-halo" cx="26" cy="26" r="22" fill="url(#nx-core-grad)" opacity="0.45" />
+              <circle class="nx-core-ring" cx="26" cy="26" r="19" stroke="#22d3ee" stroke-opacity="0.7" stroke-width="1" stroke-dasharray="10 6 4 6" />
+              <polygon points="26,11 39,18.5 39,33.5 26,41 13,33.5 13,18.5" fill="#090616" stroke="rgba(168,85,247,0.85)" stroke-width="1.2" />
+              <circle cx="26" cy="26" r="5.5" fill="url(#nx-core-grad)" />
+            </svg>
           </div>
-          <div class="stat-card">
-            <span class="stat-number">&#8377;1.5L</span>
-            <span class="stat-label">Prize Pool</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-number">2–5</span>
-            <span class="stat-label">Members per Team</span>
+
+          <div class="nx-modules">
+            <!-- Module 01: 24 Hours of Hacking -->
+            <article class="nx-module" id="nx-mod-0" data-mod="0">
+              <span class="nx-bracket nx-bracket--tl" aria-hidden="true"></span>
+              <span class="nx-bracket nx-bracket--br" aria-hidden="true"></span>
+              <div class="nx-mod-head">
+                <span class="nx-mod-id">SYS // 01</span>
+                <span class="nx-mod-tag">CHRONO</span>
+              </div>
+              <div class="nx-mod-viz" aria-hidden="true">
+                <svg class="nx-viz-svg" id="nx-viz-clock" viewBox="0 0 96 68" fill="none">
+                  <g class="nx-clock-orbit">
+                    <circle cx="48" cy="34" r="28" stroke="rgba(168,85,247,0.38)" stroke-width="1" stroke-dasharray="4 6" />
+                    <circle cx="48" cy="6" r="2" fill="#22d3ee" />
+                    <circle cx="48" cy="62" r="2" fill="#a855f7" />
+                  </g>
+                  <circle cx="48" cy="34" r="22" stroke="rgba(34,211,238,0.22)" stroke-width="2" />
+                  <circle id="nx-clock-arc" cx="48" cy="34" r="22" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" transform="rotate(-90 48 34)" />
+                  <circle cx="48" cy="34" r="14" stroke="rgba(168,85,247,0.32)" stroke-width="0.9" stroke-dasharray="2 3" />
+                  <g transform="translate(48, 34)">
+                    <g id="nx-clock-hand">
+                      <circle cx="0" cy="0" r="18" fill="transparent" />
+                      <line x1="0" y1="0" x2="15" y2="0" stroke="#7eeeff" stroke-width="2" stroke-linecap="round" />
+                    </g>
+                  </g>
+                  <circle cx="48" cy="34" r="3.2" fill="#22d3ee" />
+                </svg>
+              </div>
+              <div class="nx-mod-metric">
+                <span class="nx-stat-value" id="stat-hours">24</span>
+                <span class="nx-stat-label">Hours of Hacking</span>
+              </div>
+            </article>
+
+            <!-- Module 02: 6+ Challenge Domains -->
+            <article class="nx-module" id="nx-mod-1" data-mod="1">
+              <span class="nx-bracket nx-bracket--tl" aria-hidden="true"></span>
+              <span class="nx-bracket nx-bracket--br" aria-hidden="true"></span>
+              <div class="nx-mod-head">
+                <span class="nx-mod-id">SYS // 02</span>
+                <span class="nx-mod-tag">MATRIX</span>
+              </div>
+              <div class="nx-mod-viz" aria-hidden="true">
+                <svg class="nx-viz-svg" id="nx-viz-network" viewBox="0 0 120 68" fill="none">
+                  <path class="nx-net-link" d="M22 20 L60 12 L98 20 L88 52 L32 52 Z" stroke="rgba(168,85,247,0.55)" stroke-width="1.1" />
+                  <path class="nx-net-link" d="M22 20 L60 34 L98 20 M60 12 L60 34 M32 52 L60 34 L88 52" stroke="rgba(34,211,238,0.62)" stroke-width="1" />
+                  <circle class="nx-net-node" cx="22" cy="20" r="4" fill="#0d081d" stroke="#22d3ee" stroke-width="1.5" />
+                  <circle class="nx-net-node" cx="60" cy="12" r="4" fill="#0d081d" stroke="#a855f7" stroke-width="1.5" />
+                  <circle class="nx-net-node" cx="98" cy="20" r="4" fill="#0d081d" stroke="#22d3ee" stroke-width="1.5" />
+                  <circle class="nx-net-node" cx="88" cy="52" r="4" fill="#0d081d" stroke="#a855f7" stroke-width="1.5" />
+                  <circle class="nx-net-node" cx="32" cy="52" r="4" fill="#0d081d" stroke="#22d3ee" stroke-width="1.5" />
+                  <circle class="nx-net-node" cx="60" cy="34" r="5.2" fill="#22d3ee" stroke="#f5f2ff" stroke-width="1.2" />
+                </svg>
+              </div>
+              <div class="nx-mod-metric">
+                <span class="nx-stat-value" id="stat-domains">6+</span>
+                <span class="nx-stat-label">Challenge Domains</span>
+              </div>
+            </article>
+
+            <!-- Module 03: ₹1.5L Prize Pool -->
+            <article class="nx-module" id="nx-mod-2" data-mod="2">
+              <span class="nx-bracket nx-bracket--tl" aria-hidden="true"></span>
+              <span class="nx-bracket nx-bracket--br" aria-hidden="true"></span>
+              <div class="nx-mod-head">
+                <span class="nx-mod-id">SYS // 03</span>
+                <span class="nx-mod-tag">BOUNTY</span>
+              </div>
+              <div class="nx-mod-viz" aria-hidden="true">
+                <svg class="nx-viz-svg" id="nx-viz-crystal" viewBox="0 0 96 68" fill="none">
+                  <defs>
+                    <linearGradient id="nx-crystal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#e0ffff" />
+                      <stop offset="45%" stop-color="#22d3ee" />
+                      <stop offset="100%" stop-color="#873bff" />
+                    </linearGradient>
+                    <radialGradient id="nx-crystal-glow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.55" />
+                      <stop offset="100%" stop-color="#873bff" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle id="nx-crystal-aura" cx="48" cy="31" r="26" fill="url(#nx-crystal-glow)" />
+                  <ellipse cx="48" cy="58" rx="22" ry="4.5" stroke="rgba(34,211,238,0.55)" stroke-width="1" />
+                  <ellipse cx="48" cy="32" rx="25" ry="7" stroke="rgba(168,85,247,0.45)" stroke-width="0.9" stroke-dasharray="4 4" transform="rotate(-14 48 32)" />
+                  <g id="nx-crystal-core">
+                    <polygon points="48,7 63,27 48,51 33,27" fill="url(#nx-crystal-grad)" fill-opacity="0.88" stroke="#e0ffff" stroke-width="0.9" />
+                    <polygon points="48,7 48,51 33,27" fill="rgba(255,255,255,0.22)" />
+                    <line x1="33" y1="27" x2="63" y2="27" stroke="rgba(255,255,255,0.65)" stroke-width="0.8" />
+                  </g>
+                </svg>
+              </div>
+              <div class="nx-mod-metric">
+                <span class="nx-stat-value" id="stat-prize">&#8377;1.5L</span>
+                <span class="nx-stat-label">Prize Pool</span>
+              </div>
+            </article>
+
+            <!-- Module 04: 2–5 Members per Team -->
+            <article class="nx-module" id="nx-mod-3" data-mod="3">
+              <span class="nx-bracket nx-bracket--tl" aria-hidden="true"></span>
+              <span class="nx-bracket nx-bracket--br" aria-hidden="true"></span>
+              <div class="nx-mod-head">
+                <span class="nx-mod-id">SYS // 04</span>
+                <span class="nx-mod-tag">SQUAD</span>
+              </div>
+              <div class="nx-mod-viz" aria-hidden="true">
+                <svg class="nx-viz-svg" id="nx-viz-squad" viewBox="0 0 120 68" fill="none">
+                  <path class="nx-squad-link" d="M22 44 L41 26 L60 20 L79 26 L98 44" stroke="rgba(34,211,238,0.6)" stroke-width="1.2" stroke-linecap="round" />
+                  <path class="nx-squad-link" d="M41 26 L79 26 M22 44 Q60 54 98 44" stroke="rgba(168,85,247,0.5)" stroke-width="1" stroke-dasharray="3 3" />
+                  <g class="nx-squad-node">
+                    <circle cx="22" cy="44" r="6" fill="#0d081d" stroke="#22d3ee" stroke-width="1.5" />
+                    <circle cx="22" cy="44" r="2.2" fill="#22d3ee" />
+                  </g>
+                  <g class="nx-squad-node">
+                    <circle cx="41" cy="26" r="6.5" fill="#0d081d" stroke="#22d3ee" stroke-width="1.6" />
+                    <circle cx="41" cy="26" r="2.5" fill="#7eeeff" />
+                  </g>
+                  <g class="nx-squad-node">
+                    <circle cx="60" cy="20" r="7.5" fill="#140c29" stroke="#a855f7" stroke-width="1.7" />
+                    <circle cx="60" cy="20" r="3" fill="#22d3ee" />
+                  </g>
+                  <g class="nx-squad-node">
+                    <circle cx="79" cy="26" r="6.5" fill="#0d081d" stroke="#a855f7" stroke-width="1.5" />
+                    <circle cx="79" cy="26" r="2.3" fill="#c084fc" />
+                  </g>
+                  <g class="nx-squad-node">
+                    <circle cx="98" cy="44" r="6" fill="#0d081d" stroke="#a855f7" stroke-width="1.5" />
+                    <circle cx="98" cy="44" r="2.1" fill="#a855f7" />
+                  </g>
+                </svg>
+              </div>
+              <div class="nx-mod-metric">
+                <span class="nx-stat-value" id="stat-members">2–5</span>
+                <span class="nx-stat-label">Members per Team</span>
+              </div>
+            </article>
           </div>
         </div>
       </div>
@@ -2252,6 +2463,15 @@
   <script src="side-rays.js"></script>
   <script src="metro-intro.js"></script>
   <script src="script.js"></script>
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/SplitText.min.js" defer></script>
+  <script src="vendor/MotionPathPlugin.min.js" defer></script>
+  <script src="vendor/MorphSVGPlugin.min.js" defer></script>
+  <script src="metro-nexus.js" defer></script>
+  <script src="mind-bot-rig.js" defer></script>
+  <script src="mind-bot-animations.js" defer></script>
+  <script src="mind-bot-character.js" defer></script>
   <script src="mind-ai.js" defer></script>
 </body>
 

@@ -1,0 +1,822 @@
+/* ============================================================
+   METROVERSE — THE NEXUS (#about Intelligence Dashboard)
+   Strictly scoped under #about. Zero impact on other sections.
+   ============================================================ */
+
+#about.nx-section {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(5.2rem, 8.8vw, 7.5rem) clamp(4.5rem, 8vw, 7rem);
+  background:
+    radial-gradient(ellipse 68% 54% at 18% 28%, rgba(135, 59, 255, 0.14) 0%, transparent 66%),
+    radial-gradient(ellipse 56% 52% at 82% 68%, rgba(34, 211, 238, 0.08) 0%, transparent 64%),
+    linear-gradient(180deg, #030208 0%, #060411 50%, #030208 100%);
+  isolation: isolate;
+}
+
+/* ── Section Entry / Exit Transition Edges ─────────────────── */
+#about .nx-edge-top,
+#about .nx-edge-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+#about .nx-edge-top {
+  top: 0;
+  height: 36px;
+}
+
+#about .nx-edge-line {
+  position: absolute;
+  top: 0;
+  left: 6%;
+  right: 6%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(34, 211, 238, 0.72) 28%, rgba(168, 85, 247, 0.78) 72%, transparent 100%);
+  transform-origin: center center;
+}
+
+#about .nx-corner-mark {
+  position: absolute;
+  top: 10px;
+  width: 14px;
+  height: 14px;
+  opacity: 0.75;
+}
+
+#about .nx-corner-mark--tl {
+  left: clamp(16px, 3vw, 40px);
+  border-top: 1.5px solid rgba(34, 211, 238, 0.7);
+  border-left: 1.5px solid rgba(34, 211, 238, 0.7);
+}
+
+#about .nx-corner-mark--tr {
+  right: clamp(16px, 3vw, 40px);
+  border-top: 1.5px solid rgba(168, 85, 247, 0.7);
+  border-right: 1.5px solid rgba(168, 85, 247, 0.7);
+}
+
+#about .nx-edge-bottom {
+  bottom: 0;
+  height: 44px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+#about .nx-exit-pathway {
+  width: 2px;
+  height: 36px;
+  background: linear-gradient(180deg, rgba(168, 85, 247, 0.1) 0%, rgba(34, 211, 238, 0.85) 100%);
+  transform-origin: top center;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+}
+
+/* ── Layered Section Background ────────────────────────────── */
+#about .nx-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Subtle circuit-grid pattern */
+#about .nx-bg-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.24;
+  background-image:
+    linear-gradient(rgba(135, 59, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.12) 1px, transparent 1px);
+  background-size: 54px 54px;
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 30%, transparent 100%);
+}
+
+/* Restrained cursor-reactive ambient light */
+#about .nx-bg-ambient {
+  position: absolute;
+  inset: 0;
+  opacity: var(--nx-bg-active, 0);
+  background: radial-gradient(
+    520px circle at var(--nx-gx, 50%) var(--nx-gy, 50%),
+    rgba(34, 211, 238, 0.085) 0%,
+    rgba(135, 59, 255, 0.05) 38%,
+    transparent 72%
+  );
+  transition: opacity 0.45s ease;
+}
+
+/* Faint concentric holographic rings */
+#about .nx-bg-rings {
+  position: absolute;
+  top: 50%;
+  left: 52%;
+  width: min(86vw, 760px);
+  height: min(86vw, 760px);
+  transform: translate(-50%, -50%);
+  opacity: 0.26;
+}
+
+#about .nx-bg-ring-spin {
+  transform-origin: 200px 200px;
+  animation: nxRingSpin 42s linear infinite;
+  animation-play-state: paused;
+}
+
+#about.is-in-view .nx-bg-ring-spin {
+  animation-play-state: running;
+}
+
+/* Oversized outline watermark typography */
+#about .nx-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -52%);
+  font-family: var(--font-display, "Orbitron", sans-serif);
+  font-size: clamp(5.5rem, 19vw, 15.5rem);
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(168, 85, 247, 0.09);
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* Slow localized scanning beam (paused when out of viewport) */
+#about .nx-bg-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 120px;
+  background: linear-gradient(180deg, transparent 0%, rgba(34, 211, 238, 0.038) 50%, transparent 100%);
+  transform: translate3d(0, -140px, 0);
+  animation: nxSectionScan 11s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+#about.is-in-view .nx-bg-scan {
+  animation-play-state: running;
+}
+
+/* Technical HUD measurement ticks */
+#about .nx-hud-meta {
+  position: absolute;
+  top: 18px;
+  right: clamp(20px, 4vw, 56px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(183, 173, 217, 0.45);
+}
+
+#about .nx-hud-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #22d3ee;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.85);
+}
+
+/* ── Container & Header ────────────────────────────────────── */
+#about .nx-container {
+  position: relative;
+  z-index: 2;
+}
+
+#about .nx-header {
+  position: relative;
+  margin-bottom: clamp(2.4rem, 4.5vw, 3.6rem);
+  text-align: left;
+  max-width: 780px;
+}
+
+#about .nx-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #22d3ee;
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  margin-bottom: 0.95rem;
+}
+
+#about .nx-eyebrow-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22d3ee;
+  box-shadow: 0 0 10px #22d3ee;
+}
+
+#about .nx-title-wrap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 6px;
+}
+
+#about .nx-title {
+  position: relative;
+  font-family: var(--font-display, "Orbitron", sans-serif);
+  font-size: clamp(1.95rem, 4.5vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.12;
+  color: #f6f4ff;
+  margin: 0;
+  perspective: 600px;
+}
+
+#about .nx-title-accent {
+  background: linear-gradient(95deg, #f5f2ff 0%, #22d3ee 48%, #a855f7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* SplitText characters + holographic ghost trail */
+#about .nx-char {
+  display: inline-block;
+  position: relative;
+  will-change: transform, opacity;
+  text-shadow: 0 0 18px rgba(135, 59, 255, 0.28);
+}
+
+#about .nx-title-accent .nx-char {
+  color: #22d3ee;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  text-shadow: 0 0 22px rgba(34, 211, 238, 0.35);
+}
+
+#about .nx-title-ghost {
+  position: absolute;
+  inset: 0;
+  font-family: var(--font-display, "Orbitron", sans-serif);
+  font-size: clamp(1.95rem, 4.5vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.12;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(168, 85, 247, 0.55);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(6px, 0, 0);
+}
+
+#about .nx-title-scan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 44px;
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.55), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-60px);
+}
+
+#about .nx-title-rule {
+  position: relative;
+  margin-top: 0.75rem;
+  height: 1px;
+  width: min(100%, 460px);
+  background: linear-gradient(90deg, #22d3ee 0%, rgba(168, 85, 247, 0.65) 55%, transparent 100%);
+  transform-origin: left center;
+}
+
+#about .nx-title-rule::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 14px;
+  height: 5px;
+  background: #22d3ee;
+}
+
+/* ── Main Asymmetric Nexus Grid ────────────────────────────── */
+#about .nx-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.12fr);
+  gap: clamp(2rem, 4.5vw, 4rem);
+  align-items: center;
+}
+
+/* ── Left: Mission Overview Dossier Panel ──────────────────── */
+#about .nx-dossier {
+  position: relative;
+  padding: clamp(1.4rem, 2.8vw, 2rem) clamp(1.3rem, 2.5vw, 1.9rem);
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(14, 10, 28, 0.84) 0%, rgba(7, 5, 16, 0.92) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.24);
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+#about .nx-bracket {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+
+#about .nx-bracket--tl { top: -1px; left: -1px; border-top: 1.5px solid #22d3ee; border-left: 1.5px solid #22d3ee; border-top-left-radius: 6px; }
+#about .nx-bracket--tr { top: -1px; right: -1px; border-top: 1.5px solid rgba(168, 85, 247, 0.85); border-right: 1.5px solid rgba(168, 85, 247, 0.85); border-top-right-radius: 6px; }
+#about .nx-bracket--bl { bottom: -1px; left: -1px; border-bottom: 1.5px solid rgba(168, 85, 247, 0.85); border-left: 1.5px solid rgba(168, 85, 247, 0.85); border-bottom-left-radius: 6px; }
+#about .nx-bracket--br { bottom: -1px; right: -1px; border-bottom: 1.5px solid #22d3ee; border-right: 1.5px solid #22d3ee; border-bottom-right-radius: 6px; }
+
+#about .nx-dossier-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.2rem;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.16);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+#about .nx-dossier-label {
+  color: #e9e4ff;
+  font-weight: 600;
+}
+
+#about .nx-dossier-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #22d3ee;
+}
+
+#about .nx-dossier-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22d3ee;
+  box-shadow: 0 0 8px #22d3ee;
+}
+
+/* Vertical Animated Energy Pathway + 3 Paragraph Nodes */
+#about .nx-dossier-body {
+  position: relative;
+  padding-left: 1.9rem;
+}
+
+#about .nx-dossier-track {
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 12px;
+  width: 2px;
+  background: rgba(168, 85, 247, 0.18);
+  border-radius: 99px;
+}
+
+#about .nx-dossier-beam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #22d3ee 0%, #873bff 65%, #d946ef 100%);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
+  border-radius: 99px;
+  transform-origin: top center;
+}
+
+#about .nx-dossier-item {
+  position: relative;
+  margin-bottom: 1.25rem;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+#about .nx-dossier-item:last-child {
+  margin-bottom: 0;
+}
+
+#about .nx-dossier-node {
+  position: absolute;
+  left: -1.9rem;
+  top: 7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #0a0718;
+  border: 1.5px solid rgba(168, 85, 247, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+#about .nx-dossier-node::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(168, 85, 247, 0.65);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+#about .nx-dossier-item.is-active .nx-dossier-node {
+  border-color: #22d3ee;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
+  transform: scale(1.08);
+}
+
+#about .nx-dossier-item.is-active .nx-dossier-node::after {
+  background: #22d3ee;
+  box-shadow: 0 0 8px #22d3ee;
+}
+
+#about .nx-dossier-item p {
+  font-family: var(--font-body, "Exo 2", sans-serif);
+  font-size: 0.97rem;
+  line-height: 1.68;
+  color: #b7b0d4;
+  margin: 0;
+}
+
+#about .nx-dossier-item--lead p {
+  font-size: clamp(1.04rem, 1.85vw, 1.18rem);
+  font-weight: 500;
+  line-height: 1.58;
+  color: #f2effd;
+}
+
+#about .nx-hl {
+  color: #7eeeff;
+  font-weight: 600;
+}
+
+/* ── Right: Nexus Statistic Dashboard & Energy Circuit Network ─ */
+#about .nx-dashboard {
+  position: relative;
+  padding: 6px;
+}
+
+#about .nx-circuit-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#about .nx-circuit-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+#about .nx-circuit-base {
+  fill: none;
+  stroke: rgba(135, 59, 255, 0.34);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#about .nx-circuit-flow {
+  fill: none;
+  stroke: url(#nx-circuit-grad);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.38));
+  transition: stroke-width 0.25s ease, filter 0.25s ease;
+}
+
+#about .nx-circuit-flow.is-boosted {
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.85));
+}
+
+#about .nx-pulse-dot {
+  fill: #22d3ee;
+  opacity: 0;
+}
+
+/* Central Nexus Energy Core */
+#about .nx-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#about .nx-core-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+#about .nx-core-ring {
+  transform-origin: 26px 26px;
+  animation: nxRingSpin 16s linear infinite;
+  animation-play-state: paused;
+}
+
+#about.is-in-view .nx-core-ring {
+  animation-play-state: running;
+}
+
+#about .nx-core-halo {
+  transition: transform 0.28s ease, opacity 0.28s ease;
+  transform-origin: 26px 26px;
+}
+
+#about .nx-core.is-pulsing .nx-core-halo {
+  transform: scale(1.38);
+  opacity: 0.95;
+}
+
+/* 2×2 Interconnected Holographic Modules */
+#about .nx-modules {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.1rem, 2.5vw, 1.85rem);
+  perspective: 1000px;
+}
+
+#about .nx-module {
+  position: relative;
+  border-radius: 16px;
+  padding: 1.15rem 1.15rem 1.25rem;
+  background: linear-gradient(155deg, rgba(16, 11, 32, 0.9) 0%, rgba(7, 5, 16, 0.95) 100%);
+  border: 1px solid rgba(135, 59, 255, 0.26);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transform:
+    perspective(900px)
+    rotateX(var(--nx-rx, 0deg))
+    rotateY(var(--nx-ry, 0deg))
+    translateZ(0);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+  will-change: transform;
+}
+
+/* Cursor-reactive inner spotlight */
+#about .nx-module::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at var(--nx-cx, 50%) var(--nx-cy, 50%),
+    rgba(34, 211, 238, 0.14) 0%,
+    rgba(135, 59, 255, 0.08) 45%,
+    transparent 75%
+  );
+  opacity: var(--nx-spot, 0);
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+/* Cursor-reactive glowing border rim */
+#about .nx-module::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    180px circle at var(--nx-cx, 50%) var(--nx-cy, 50%),
+    rgba(34, 211, 238, 0.85) 0%,
+    rgba(168, 85, 247, 0.55) 45%,
+    transparent 75%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: var(--nx-border-op, 0);
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+#about .nx-module:hover {
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.68),
+    0 0 24px rgba(34, 211, 238, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+#about .nx-mod-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 0.7rem;
+}
+
+#about .nx-mod-id {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(183, 173, 217, 0.72);
+}
+
+#about .nx-mod-tag {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #22d3ee;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.26);
+}
+
+/* Unique SVG Visualization Stage inside each card */
+#about .nx-mod-viz {
+  position: relative;
+  z-index: 2;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.65rem;
+  transform: translate3d(var(--nx-px, 0px), var(--nx-py, 0px), 0);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#about .nx-viz-svg {
+  width: 100%;
+  max-width: 132px;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+#about .nx-clock-orbit {
+  transform-origin: 48px 34px;
+  animation: nxRingSpin 18s linear infinite;
+  animation-play-state: paused;
+}
+
+#about.is-in-view .nx-clock-orbit {
+  animation-play-state: running;
+}
+
+#about .nx-mod-metric {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.22rem;
+}
+
+#about .nx-stat-value {
+  font-family: var(--font-display, "Orbitron", sans-serif);
+  font-size: clamp(1.9rem, 3.6vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  background: linear-gradient(125deg, #ffffff 10%, #7eeeff 62%, #c084fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+#about .nx-stat-label {
+  font-family: var(--font-body, "Exo 2", sans-serif);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #b7add9;
+}
+
+/* ── Animations ────────────────────────────────────────────── */
+@keyframes nxRingSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes nxSectionScan {
+  0%, 100% {
+    transform: translate3d(0, -140px, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 680px, 0);
+    opacity: 0;
+  }
+}
+
+/* ── Responsive Tablet & Mobile ────────────────────────────── */
+@media (max-width: 980px) {
+  #about .nx-grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  #about.nx-section {
+    padding-block: 4.8rem 3.8rem;
+  }
+
+  #about .nx-eyebrow {
+    font-size: 0.57rem;
+    letter-spacing: 0.11em;
+    padding: 4px 10px;
+  }
+
+  #about .nx-hud-meta {
+    display: none;
+  }
+
+  #about .nx-modules {
+    grid-template-columns: 1fr;
+    gap: 1.05rem;
+  }
+
+  #about .nx-core {
+    top: 12px;
+    transform: translate(-50%, -50%) scale(0.82);
+  }
+
+  #about .nx-dossier {
+    padding: 1.15rem 1rem;
+  }
+
+  #about .nx-dossier-body {
+    padding-left: 1.55rem;
+  }
+
+  #about .nx-dossier-node {
+    left: -1.55rem;
+  }
+}
+
+/* ── Reduced Motion Support ────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  #about .nx-bg-ring-spin,
+  #about .nx-bg-scan,
+  #about .nx-core-ring,
+  #about .nx-clock-orbit {
+    animation: none !important;
+  }
+
+  #about .nx-module,
+  #about .nx-mod-viz,
+  #about .nx-dossier-item,
+  #about .nx-dossier-node {
+    transition: none !important;
+  }
+}

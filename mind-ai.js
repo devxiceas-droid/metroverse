@@ -846,70 +846,81 @@
     var isMac = /Mac|iPod|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || "");
     var shortcutText = isMac ? "⌘K" : "Ctrl+K";
 
+    var botMarkup = window.MindBotRig && typeof window.MindBotRig.buildMarkup === "function"
+      ? window.MindBotRig.buildMarkup()
+      : "";
+
     var root = document.createElement("div");
     root.id = "mindai-root";
     root.className = "mindai-root";
     root.setAttribute("data-lenis-prevent", "");
 
     root.innerHTML =
-      '<div class="mindai-panel" id="mindai-panel" role="dialog" aria-modal="false" aria-label="MIND AI Navigation Command Centre" aria-hidden="true">' +
-        '<div class="mindai-scanbeam" aria-hidden="true"></div>' +
-        '<div class="mindai-header">' +
-          '<div class="mindai-brand">' +
-            '<span class="mindai-brand-dot" aria-hidden="true"></span>' +
-            '<span class="mindai-brand-title">MIND AI</span>' +
-            '<span class="mindai-brand-sub">NAV CORE</span>' +
+      '<div class="mindai-proj-stage" id="mindai-proj-stage">' +
+        '<div class="mindai-proj-beam" id="mindai-proj-beam" aria-hidden="true"></div>' +
+        '<span class="mindai-bracket mindai-bracket--tl" aria-hidden="true"></span>' +
+        '<span class="mindai-bracket mindai-bracket--tr" aria-hidden="true"></span>' +
+        '<span class="mindai-bracket mindai-bracket--bl" aria-hidden="true"></span>' +
+        '<span class="mindai-bracket mindai-bracket--br" aria-hidden="true"></span>' +
+        '<div class="mindai-panel" id="mindai-panel" role="dialog" aria-modal="false" aria-label="Guide Navigation Command Centre" aria-hidden="true">' +
+          '<div class="mindai-scanbeam" id="mindai-scanbeam" aria-hidden="true"></div>' +
+          '<div class="mindai-header">' +
+            '<div class="mindai-brand">' +
+              '<span class="mindai-brand-dot" aria-hidden="true"></span>' +
+              '<span class="mindai-brand-title">GUIDE</span>' +
+              '<span class="mindai-brand-sub">METRO SCOUT</span>' +
+            '</div>' +
+            '<div class="mindai-header-actions">' +
+              '<kbd class="mindai-kbd" aria-hidden="true">' + shortcutText + '</kbd>' +
+              '<button type="button" class="mindai-close-btn" id="mindai-close" aria-label="Close Guide">' +
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>' +
+              '</button>' +
+            '</div>' +
           '</div>' +
-          '<div class="mindai-header-actions">' +
-            '<kbd class="mindai-kbd" aria-hidden="true">' + shortcutText + '</kbd>' +
-            '<button type="button" class="mindai-close-btn" id="mindai-close" aria-label="Close MIND AI">' +
-              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>' +
+          '<form class="mindai-form" id="mindai-form" role="search">' +
+            '<div class="mindai-input-wrap">' +
+              '<input type="text" id="mindai-input" class="mindai-input" placeholder="Where would you like to go?" aria-label="Enter navigation command" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="mindai-list" aria-autocomplete="list" />' +
+            '</div>' +
+            '<button type="submit" class="mindai-send-btn" id="mindai-send" aria-label="Execute navigation command">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' +
             '</button>' +
+          '</form>' +
+          '<div class="mindai-status" id="mindai-status" role="status" aria-live="polite"></div>' +
+          '<div class="mindai-section-label" id="mindai-list-label">Quick Destinations</div>' +
+          '<ul class="mindai-list" id="mindai-list" role="listbox" aria-label="Navigation destinations"></ul>' +
+          '<div class="mindai-footer">' +
+            '<span>↑↓ select · Enter go</span>' +
+            '<span>Esc close</span>' +
           '</div>' +
-        '</div>' +
-        '<form class="mindai-form" id="mindai-form" role="search">' +
-          '<div class="mindai-input-wrap">' +
-            '<input type="text" id="mindai-input" class="mindai-input" placeholder="Where would you like to go?" aria-label="Enter navigation command" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="mindai-list" aria-autocomplete="list" />' +
-          '</div>' +
-          '<button type="submit" class="mindai-send-btn" id="mindai-send" aria-label="Execute navigation command">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' +
-          '</button>' +
-        '</form>' +
-        '<div class="mindai-status" id="mindai-status" role="status" aria-live="polite"></div>' +
-        '<div class="mindai-section-label" id="mindai-list-label">Quick Destinations</div>' +
-        '<ul class="mindai-list" id="mindai-list" role="listbox" aria-label="Navigation destinations"></ul>' +
-        '<div class="mindai-footer">' +
-          '<span>↑↓ select · Enter go</span>' +
-          '<span>Esc close</span>' +
         '</div>' +
       '</div>' +
-      '<div class="mindai-orb-wrap">' +
-        '<div class="mindai-orb-magnet" id="mindai-orb-magnet">' +
-          '<button type="button" class="mindai-orb" id="mindai-orb" aria-label="Open MIND AI navigation assistant (' + shortcutText + ')" aria-expanded="false" aria-controls="mindai-panel">' +
-            '<svg class="mindai-orb-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-              '<path d="M12 2.5L14.3 9.7L21.5 12L14.3 14.3L12 21.5L9.7 14.3L2.5 12L9.7 9.7L12 2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="rgba(34,211,238,0.18)"/>' +
-              '<circle cx="12" cy="12" r="2.2" fill="#22d3ee"/>' +
-            '</svg>' +
+      '<div class="mindai-bot-wrap">' +
+        '<div class="mindai-scout-flight" id="mindai-scout-flight">' +
+          '<button type="button" class="mindai-bot-btn" id="mindai-orb" data-expression="neutral" data-state="DOCKED" aria-label="Open Guide navigation assistant (' + shortcutText + ')" aria-expanded="false" aria-controls="mindai-panel">' +
+            botMarkup +
           '</button>' +
         '</div>' +
-        '<div class="mindai-tooltip" id="mindai-tooltip" role="tooltip">' +
-          '<span class="mindai-tooltip-brand" id="mindai-tooltip-brand">&#9672; MIND AI</span>' +
-          '<span class="mindai-tooltip-kicker" id="mindai-tooltip-kicker">' +
-            '<span class="mindai-tooltip-dot" aria-hidden="true"></span>' +
-            '<span id="mindai-tooltip-kicker-text">SYSTEM ONLINE</span>' +
+        '<div class="mindai-bubble" id="mindai-bubble" role="status" aria-live="polite">' +
+          '<span class="mindai-bubble-tag">' +
+            '<span class="mindai-bubble-dot" aria-hidden="true"></span>' +
+            '<span id="mindai-bubble-tag-text">GUIDE · METRO SCOUT</span>' +
           '</span>' +
-          '<span class="mindai-tooltip-line" id="mindai-tooltip-line">Where would you like to go?</span>' +
+          '<span class="mindai-bubble-line" id="mindai-bubble-line-1">Hey! I\'m Guide.</span>' +
+          '<span class="mindai-bubble-line mindai-bubble-line--sub" id="mindai-bubble-line-2">Where would you like to go?</span>' +
         '</div>' +
       '</div>';
 
     document.body.appendChild(root);
 
-    var orbMagnet = document.getElementById("mindai-orb-magnet");
+    var flightEl = document.getElementById("mindai-scout-flight");
     var orb = document.getElementById("mindai-orb");
-    var tooltip = document.getElementById("mindai-tooltip");
-    var tooltipBrand = document.getElementById("mindai-tooltip-brand");
-    var tooltipKickerText = document.getElementById("mindai-tooltip-kicker-text");
-    var tooltipLine = document.getElementById("mindai-tooltip-line");
+    var bubble = document.getElementById("mindai-bubble");
+    var bubbleTagText = document.getElementById("mindai-bubble-tag-text");
+    var bubbleLine1 = document.getElementById("mindai-bubble-line-1");
+    var bubbleLine2 = document.getElementById("mindai-bubble-line-2");
+    var projBeam = document.getElementById("mindai-proj-beam");
+    var brackets = root.querySelectorAll(".mindai-bracket");
+    var scanbeam = document.getElementById("mindai-scanbeam");
     var panel = document.getElementById("mindai-panel");
     var closeBtn = document.getElementById("mindai-close");
     var form = document.getElementById("mindai-form");
@@ -918,152 +929,88 @@
     var listLabel = document.getElementById("mindai-list-label");
     var listEl = document.getElementById("mindai-list");
 
+    var rig = window.MindBotRig ? window.MindBotRig.getRigRefs(root) : { btn: orb, flight: flightEl };
+    var animator = window.MindBotAnimations
+      ? window.MindBotAnimations.createAnimator({
+          rig: rig,
+          reducedMotion: REDUCED_MOTION,
+          projectionRefs: {
+            panel: panel,
+            beam: projBeam,
+            brackets: brackets,
+            scanbeam: scanbeam
+          }
+        })
+      : {
+          startAmbient: function () {},
+          pauseAmbient: function () {},
+          resumeAmbient: function () {},
+          setExpression: function () {},
+          blink: function () {},
+          setCursorLook: function () {},
+          resetCursorLook: function () {},
+          startHoverWave: function () {},
+          stopHoverWave: function () {},
+          playPointingGesture: function () {},
+          resetBodyPose: function () {},
+          killActionTimelines: function () {},
+          playIdleMicroAction: function () {},
+          playProjectionOpen: function (cb) { if (cb) cb(); },
+          playProjectionClose: function (cb) { if (cb) cb(); },
+          playEntrance: function (_s, _m, cb) { if (cb && cb.onComplete) cb.onComplete(); },
+          cancelEntrance: function () {},
+          destroy: function () {}
+        };
+
+    var character = window.MindBotCharacter
+      ? window.MindBotCharacter.createCharacter({
+          animator: animator,
+          rig: rig,
+          root: root,
+          reducedMotion: REDUCED_MOTION
+        })
+      : null;
+    var STATES = character ? character.STATES : {};
+
     var isOpen = false;
     var activeIndex = -1;
     var userMovedSelection = false;
     var currentItems = [];
     var navTimeout = null;
     var isNavigating = false;
-    var tooltipTimer = null;
-    var decodeTimers = [];
-    var breachActive = false;
-    var breachCleanup = null;
+    var bubbleTimer = null;
+    var thinkTypingTimer = null;
+    var entranceActive = false;
+    var arrivalMarkerEl = null;
 
-    var DECODE_GLYPHS = "01◈◇░▒▓+";
-
-    function clearDecodeTimers() {
-      for (var i = 0; i < decodeTimers.length; i++) {
-        window.clearInterval(decodeTimers[i]);
-      }
-      decodeTimers = [];
-    }
-
-    function decodeText(el, targetText, durationMs) {
-      if (!el) return;
-      if (REDUCED_MOTION) {
-        el.textContent = targetText;
-        return;
-      }
-      var len = targetText.length;
-      var started = performance.now();
-      var timer = window.setInterval(function () {
-        var progress = Math.min(1, (performance.now() - started) / durationMs);
-        var locked = Math.floor(progress * len);
-        var out = "";
-        for (var idx = 0; idx < len; idx++) {
-          var ch = targetText.charAt(idx);
-          if (idx < locked || ch === " " || ch === "?" || ch === "◈") {
-            out += ch;
-          } else {
-            out += DECODE_GLYPHS.charAt((idx + Math.floor(progress * 18)) % DECODE_GLYPHS.length);
-          }
-        }
-        el.textContent = out;
-        if (progress >= 1) {
-          el.textContent = targetText;
-          window.clearInterval(timer);
-        }
-      }, 28);
-      decodeTimers.push(timer);
-    }
-
-    function showActivationNotification(durationMs) {
+    /* ── Holographic Speech Bubble ───────────────────────────── */
+    function showSpeechBubble(line1, line2, tagText, durationMs) {
       if (isOpen) return;
-      if (tooltipTimer) window.clearTimeout(tooltipTimer);
-      clearDecodeTimers();
-      tooltip.classList.add("is-activation", "is-visible");
-      decodeText(tooltipBrand, "◈ MIND AI", 220);
-      decodeText(tooltipKickerText, "SYSTEM ONLINE", 260);
-      decodeText(tooltipLine, "Where would you like to go?", 380);
-      tooltipTimer = window.setTimeout(function () {
-        tooltip.classList.remove("is-visible");
-        tooltipTimer = window.setTimeout(function () {
-          tooltip.classList.remove("is-activation");
-          tooltipBrand.textContent = "◈ MIND AI";
-          tooltipKickerText.textContent = "SYSTEM ONLINE";
-          tooltipLine.textContent = "Where would you like to go?";
-          tooltipTimer = null;
-        }, 260);
-      }, durationMs || 4000);
-    }
-
-    function hideWelcomeTooltip() {
-      if (tooltipTimer) {
-        window.clearTimeout(tooltipTimer);
-        tooltipTimer = null;
+      if (bubbleTimer) window.clearTimeout(bubbleTimer);
+      bubbleTagText.textContent = tagText || "GUIDE · METRO SCOUT";
+      bubbleLine1.textContent = line1 || "Hey! I'm Guide.";
+      if (line2) {
+        bubbleLine2.textContent = line2;
+        bubbleLine2.style.display = "";
+      } else {
+        bubbleLine2.textContent = "";
+        bubbleLine2.style.display = "none";
       }
-      clearDecodeTimers();
-      tooltip.classList.remove("is-visible", "is-activation");
-      tooltipBrand.textContent = "◈ MIND AI";
-      tooltipKickerText.textContent = "SYSTEM ONLINE";
-      tooltipLine.textContent = "Where would you like to go?";
-    }
-
-    function enablePermanentIdle() {
-      if (!REDUCED_MOTION) {
-        orb.classList.add("is-idle");
+      bubble.classList.add("is-visible");
+      if (durationMs && durationMs > 0) {
+        bubbleTimer = window.setTimeout(function () {
+          bubble.classList.remove("is-visible");
+          bubbleTimer = null;
+        }, durationMs);
       }
     }
 
-    // Subtle magnetic cursor attraction on fine-pointer desktop (compositor-only)
-    if (
-      !REDUCED_MOTION &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(pointer: fine)").matches
-    ) {
-      var magRaf = 0;
-      var lastClientX = 0;
-      var lastClientY = 0;
-      var magPulled = false;
-
-      var updateMagneticPull = function () {
-        magRaf = 0;
-        if (breachActive || isOpen || !orbMagnet) {
-          if (magPulled) {
-            magPulled = false;
-            orbMagnet.style.setProperty("--mindai-mx", "0px");
-            orbMagnet.style.setProperty("--mindai-my", "0px");
-          }
-          return;
-        }
-        var rect = orbMagnet.getBoundingClientRect();
-        if (!rect.width) return;
-        var cx = rect.left + rect.width * 0.5;
-        var cy = rect.top + rect.height * 0.5;
-        var dx = lastClientX - cx;
-        var dy = lastClientY - cy;
-        var dist = Math.hypot(dx, dy);
-        if (dist < 96 && dist > 1) {
-          var strength = (1 - dist / 96) * 5.2;
-          var mx = ((dx / dist) * strength).toFixed(2);
-          var my = ((dy / dist) * strength).toFixed(2);
-          orbMagnet.style.setProperty("--mindai-mx", mx + "px");
-          orbMagnet.style.setProperty("--mindai-my", my + "px");
-          magPulled = true;
-        } else if (magPulled) {
-          magPulled = false;
-          orbMagnet.style.setProperty("--mindai-mx", "0px");
-          orbMagnet.style.setProperty("--mindai-my", "0px");
-        }
-      };
-
-      window.addEventListener(
-        "pointermove",
-        function (ev) {
-          lastClientX = ev.clientX;
-          lastClientY = ev.clientY;
-          if (!magRaf) magRaf = requestAnimationFrame(updateMagneticPull);
-        },
-        { passive: true }
-      );
-
-      document.addEventListener("pointerleave", function () {
-        if (magPulled && orbMagnet) {
-          magPulled = false;
-          orbMagnet.style.setProperty("--mindai-mx", "0px");
-          orbMagnet.style.setProperty("--mindai-my", "0px");
-        }
-      });
+    function hideSpeechBubble() {
+      if (bubbleTimer) {
+        window.clearTimeout(bubbleTimer);
+        bubbleTimer = null;
+      }
+      bubble.classList.remove("is-visible");
     }
 
     function syncHackathonTimelineOffset() {
@@ -1079,433 +1026,119 @@
       });
     }
 
-    /* ── SYSTEM BREACH — Dimensional AI Deployment ────────────── */
-    var BREACH_KEY = "mindai_breach_seen";
+    /* ── Autonomous Arrival Entrance (index.html, 1x/session) ── */
+    var GUIDE_SEEN_KEY = "mindai_guide_seen";
     var isLandingPage = CURRENT_PAGE === "index.html";
 
-    function hasSeenBreachIntro() {
+    function hasSeenGuideEntrance() {
       try {
-        return sessionStorage.getItem(BREACH_KEY) === "1";
+        return sessionStorage.getItem(GUIDE_SEEN_KEY) === "1";
       } catch (_) {
         return false;
       }
     }
 
-    function markBreachIntroSeen() {
+    function markGuideEntranceSeen() {
       try {
-        sessionStorage.setItem(BREACH_KEY, "1");
+        sessionStorage.setItem(GUIDE_SEEN_KEY, "1");
       } catch (_) {}
     }
 
-    function settleBreachImmediately() {
-      if (typeof breachCleanup === "function") {
-        breachCleanup(false);
+    function removeArrivalMarker() {
+      if (arrivalMarkerEl && arrivalMarkerEl.parentNode) {
+        arrivalMarkerEl.parentNode.removeChild(arrivalMarkerEl);
+      }
+      arrivalMarkerEl = null;
+    }
+
+    function settleEntranceImmediately() {
+      entranceActive = false;
+      flightEl.classList.remove("is-entrance-hidden");
+      animator.cancelEntrance();
+      removeArrivalMarker();
+      if (character) {
+        character.transition(STATES.DOCKED);
       } else {
-        breachActive = false;
-        orb.classList.remove("is-breach-hidden", "is-breach-flight", "is-breach-fadein");
-        orb.style.transform = "";
-        orb.style.opacity = "";
-        orb.style.visibility = "";
-        orb.style.filter = "";
-        orb.style.clipPath = "";
-        orb.style.webkitClipPath = "";
-        enablePermanentIdle();
+        animator.startAmbient();
       }
     }
 
-    function startSystemBreach(isShortened) {
-      if (breachActive || hasSeenBreachIntro()) {
-        settleBreachImmediately();
+    function startScoutEntrance(isShortened) {
+      if (entranceActive || hasSeenGuideEntrance()) {
+        settleEntranceImmediately();
         return;
       }
-      markBreachIntroSeen();
+      markGuideEntranceSeen();
 
       if (REDUCED_MOTION) {
-        orb.classList.remove("is-breach-hidden");
-        orb.classList.add("is-breach-fadein");
-        window.setTimeout(function () {
-          orb.classList.remove("is-breach-fadein");
-          showActivationNotification(4000);
-        }, 280);
+        flightEl.classList.remove("is-entrance-hidden");
+        if (character) character.transition(STATES.DOCKED);
+        showSpeechBubble("Hey! I'm Guide.", "Where would you like to go?", "GUIDE · METRO SCOUT", 4000);
         return;
       }
 
-      breachActive = true;
+      entranceActive = true;
+      flightEl.classList.remove("is-entrance-hidden");
+      if (character) character.transition(STATES.ENTERING);
 
-      var layer = document.createElement("div");
-      layer.id = "mindai-breach-layer";
-      layer.className = "mindai-breach-layer";
-      layer.setAttribute("aria-hidden", "true");
-      layer.innerHTML =
-        '<div class="mindai-breach-gateway" id="mindai-breach-gateway">' +
-          '<div class="mindai-breach-glow" id="mindai-breach-glow"></div>' +
-          '<div class="mindai-breach-slit" id="mindai-breach-slit"></div>' +
-          '<svg class="mindai-breach-svg" id="mindai-breach-svg" viewBox="0 0 56 136">' +
-            '<path class="mindai-breach-line mindai-breach-line--chroma" id="mindai-line-chroma" d="M52 8 L40 34 L46 56 L34 78 L44 104 L52 128" />' +
-            '<path class="mindai-breach-line mindai-breach-line--violet" id="mindai-line-violet" d="M54 10 L42 36 L48 56 L36 78 L46 102 L54 126" />' +
-            '<path class="mindai-breach-line mindai-breach-line--cyan" id="mindai-line-cyan" d="M55 6 L45 34 L50 56 L39 78 L48 104 L55 130" />' +
-          '</svg>' +
-          '<div class="mindai-breach-shards" id="mindai-breach-shards"></div>' +
-        '</div>' +
-        '<div class="mindai-scan-ring" id="mindai-scan-ring"></div>' +
-        '<div class="mindai-scan-hud" id="mindai-scan-hud">' +
-          '<span class="mindai-scan-hud-dot"></span>' +
-          '<span id="mindai-scan-hud-text">INITIALIZING...</span>' +
-        '</div>' +
-        '<div class="mindai-dock-target" id="mindai-dock-target"></div>' +
-        '<div class="mindai-dock-ripple" id="mindai-dock-ripple"></div>';
-      document.body.appendChild(layer);
+      arrivalMarkerEl = document.createElement("div");
+      arrivalMarkerEl.className = "mindai-arrival-marker";
+      arrivalMarkerEl.setAttribute("aria-hidden", "true");
+      document.body.appendChild(arrivalMarkerEl);
 
-      var gatewayEl = document.getElementById("mindai-breach-gateway");
-      var glowEl = document.getElementById("mindai-breach-glow");
-      var slitEl = document.getElementById("mindai-breach-slit");
-      var lineCyan = document.getElementById("mindai-line-cyan");
-      var lineViolet = document.getElementById("mindai-line-violet");
-      var lineChroma = document.getElementById("mindai-line-chroma");
-      var shardsWrap = document.getElementById("mindai-breach-shards");
-      var scanRingEl = document.getElementById("mindai-scan-ring");
-      var scanHudEl = document.getElementById("mindai-scan-hud");
-      var scanHudText = document.getElementById("mindai-scan-hud-text");
-      var targetEl = document.getElementById("mindai-dock-target");
-      var rippleEl = document.getElementById("mindai-dock-ripple");
-
-      // Create 5 compact holographic shards near the fracture seam
-      var shards = [];
-      var shardConfigs = [
-        { x: 34, y: 34, vx: -28, vy: -14, rot: 22 },
-        { x: 26, y: 58, vx: -36, vy: -4, rot: 45 },
-        { x: 30, y: 82, vx: -32, vy: 12, rot: 18 },
-        { x: 40, y: 46, vx: -22, vy: -18, rot: 62 },
-        { x: 38, y: 98, vx: -24, vy: 18, rot: 35 }
-      ];
-      for (var si = 0; si < shardConfigs.length; si++) {
-        var sc = shardConfigs[si];
-        var sEl = document.createElement("span");
-        sEl.className = "mindai-shard";
-        sEl.style.left = sc.x + "px";
-        sEl.style.top = sc.y + "px";
-        shardsWrap.appendChild(sEl);
-        shards.push({ el: sEl, cfg: sc });
-      }
-
-      var vw = window.innerWidth;
-      var vh = window.innerHeight;
-      var breachY = vh * 0.65;
-      var hoverX = vw - 76;
-      var dockAnchor = { x: vw - 44, y: vh - 44 };
-
-      function measureAnchors() {
-        vw = (document.documentElement && document.documentElement.clientWidth) || window.innerWidth;
-        vh = window.innerHeight;
-        // Approximately 35% above bottom of viewport, safely clear of top navbar and dock
-        breachY = Math.max(108, Math.min(vh - 140, vh * 0.65));
-
-        var rr = root.getBoundingClientRect();
-        var orbSize = vw <= 640 ? 46 : 52;
-        if (rr.width > 0 && rr.height > 0) {
-          dockAnchor.x = rr.left + rr.width * 0.5;
-          dockAnchor.y = rr.top + rr.height * 0.5;
-        } else {
-          dockAnchor.x = vw - (vw <= 640 ? 14 : 24) - orbSize * 0.5;
-          dockAnchor.y = vh - (vw <= 640 ? 14 : 24) - orbSize * 0.5;
-        }
-
-        var hoverOffset = vw <= 640 ? 54 : Math.min(82, Math.max(60, vw * 0.065));
-        hoverX = vw - hoverOffset;
-
-        gatewayEl.style.top = breachY.toFixed(1) + "px";
-        targetEl.style.left = dockAnchor.x.toFixed(1) + "px";
-        targetEl.style.top = dockAnchor.y.toFixed(1) + "px";
-        rippleEl.style.left = dockAnchor.x.toFixed(1) + "px";
-        rippleEl.style.top = dockAnchor.y.toFixed(1) + "px";
-      }
-
-      measureAnchors();
-      window.addEventListener("resize", measureAnchors, { passive: true });
-
-      // Dynamic destination count retrieved from the centralized registry
-      var destCount = DESTINATIONS.length;
-      var statusSteps = [
-        "INITIALIZING...",
-        "NAVIGATION SYSTEM DETECTED",
-        destCount + " DESTINATIONS LOADED",
-        "SYSTEM READY"
-      ];
-
-      // Full ~3000ms timeline (or shortened ~1250ms when intro skipped)
-      var T = isShortened
-        ? { fracEnd: 160, openEnd: 320, emergeEnd: 560, scanEnd: 820, dockArrive: 1080, dockEnd: 1240, notifyAt: 1200 }
-        : { fracEnd: 400, openEnd: 800, emergeEnd: 1300, scanEnd: 1800, dockArrive: 2260, dockEnd: 2450, notifyAt: 2420 };
-
-      var dockRippleFired = false;
-      var notifyFired = false;
-      var lastStepIdx = -1;
-      var rafId = null;
-      var startTs = 0;
-
-      function quadBezier(p0, p1, p2, u) {
-        var inv = 1 - u;
-        return inv * inv * p0 + 2 * inv * u * p1 + u * u * p2;
-      }
-
-      function cleanup(triggerNotify) {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-        window.removeEventListener("resize", measureAnchors);
-        breachActive = false;
-        breachCleanup = null;
-        orb.classList.remove("is-breach-hidden", "is-breach-flight", "is-breach-fadein");
-        orb.style.transform = "";
-        orb.style.opacity = "";
-        orb.style.visibility = "";
-        orb.style.filter = "";
-        orb.style.clipPath = "";
-        orb.style.webkitClipPath = "";
-        enablePermanentIdle();
-        if (layer.parentNode) layer.parentNode.removeChild(layer);
-        if (triggerNotify) showActivationNotification(4000);
-      }
-
-      breachCleanup = cleanup;
-
-      function tick(now) {
-        if (!breachActive) return;
-        if (!startTs) startTs = now;
-        var elapsed = now - startTs;
-
-        // 1. Dimensional Fracture & Gateway Lifecycle (0 -> scanEnd)
-        if (elapsed < T.fracEnd) {
-          var fp = elapsed / T.fracEnd;
-          var fEase = 1 - Math.pow(1 - fp, 2.5);
-          var dashOffset = 180 * (1 - fEase);
-          lineCyan.style.strokeDashoffset = dashOffset.toFixed(1);
-          lineViolet.style.strokeDashoffset = dashOffset.toFixed(1);
-          lineChroma.style.strokeDashoffset = dashOffset.toFixed(1);
-
-          // Brief localized chromatic aberration flash mid-fracture
-          var chromaAlpha = fp > 0.25 && fp < 0.85 ? Math.sin(((fp - 0.25) / 0.6) * Math.PI) * 0.78 : 0;
-          lineChroma.style.opacity = chromaAlpha.toFixed(3);
-          lineChroma.style.transform = "translateX(" + (-chromaAlpha * 3).toFixed(2) + "px)";
-          glowEl.style.opacity = (fEase * 0.82).toFixed(3);
-        } else if (elapsed < T.openEnd) {
-          var op = (elapsed - T.fracEnd) / (T.openEnd - T.fracEnd);
-          var oEase = 1 - Math.pow(1 - op, 3);
-          lineCyan.style.strokeDashoffset = "0";
-          lineViolet.style.strokeDashoffset = "0";
-          lineChroma.style.opacity = "0";
-
-          var slitW = oEase * 36;
-          slitEl.style.opacity = Math.min(1, oEase * 1.4).toFixed(3);
-          slitEl.style.width = slitW.toFixed(1) + "px";
-          lineCyan.style.transform = "translateX(" + (-oEase * 18).toFixed(1) + "px)";
-          lineViolet.style.transform = "translateX(" + (-oEase * 6).toFixed(1) + "px)";
-          glowEl.style.opacity = (0.82 + oEase * 0.18).toFixed(3);
-
-          // Small fragmented shards drift near opening
-          for (var i = 0; i < shards.length; i++) {
-            var sh = shards[i];
-            sh.el.style.opacity = (Math.sin(op * Math.PI) * 0.85).toFixed(3);
-            sh.el.style.transform =
-              "translate3d(" + (sh.cfg.vx * 0.35 * oEase).toFixed(1) + "px, " + (sh.cfg.vy * 0.35 * oEase).toFixed(1) + "px, 0) rotate(" + sh.cfg.rot + "deg)";
-          }
-        } else if (elapsed < T.emergeEnd) {
-          // Gateway held open while orb emerges; shards scatter & fade
-          var ep0 = (elapsed - T.openEnd) / (T.emergeEnd - T.openEnd);
-          slitEl.style.opacity = "1";
-          slitEl.style.width = "36px";
-          for (var j = 0; j < shards.length; j++) {
-            var sh2 = shards[j];
-            sh2.el.style.opacity = Math.max(0, (1 - ep0 * 1.4) * 0.8).toFixed(3);
-            sh2.el.style.transform =
-              "translate3d(" + (sh2.cfg.vx * (0.35 + ep0 * 0.9)).toFixed(1) + "px, " + (sh2.cfg.vy * (0.35 + ep0 * 0.9)).toFixed(1) + "px, 0) rotate(" + (sh2.cfg.rot + ep0 * 45).toFixed(1) + "deg)";
-          }
-        } else if (elapsed < T.scanEnd) {
-          // Smooth gateway closure during environmental scan
-          var cp = Math.min(1, (elapsed - T.emergeEnd) / Math.max(1, (T.scanEnd - T.emergeEnd) * 0.78));
-          var cEase = cp * cp;
-          slitEl.style.width = (36 * (1 - cEase)).toFixed(1) + "px";
-          slitEl.style.opacity = (1 - cEase).toFixed(3);
-          lineCyan.style.transform = "translateX(" + (-18 * (1 - cEase)).toFixed(1) + "px)";
-          lineViolet.style.transform = "translateX(" + (-6 * (1 - cEase)).toFixed(1) + "px)";
-          lineCyan.style.opacity = (1 - cEase).toFixed(3);
-          lineViolet.style.opacity = (1 - cEase).toFixed(3);
-          glowEl.style.opacity = (1 - cEase).toFixed(3);
-          for (var k = 0; k < shards.length; k++) shards[k].el.style.opacity = "0";
-        } else {
-          gatewayEl.style.opacity = "0";
-        }
-
-        // 2. Orb Emergence -> Environmental Scan -> Curved Descent & Magnetic Docking
-        var curX = dockAnchor.x;
-        var curY = dockAnchor.y;
-        var rotY = 0;
-        var rotZ = 0;
-        var scaleVal = 1;
-        var brightness = 1;
-        var clipPct = 0;
-
-        if (elapsed >= T.openEnd) {
-          if (orb.classList.contains("is-breach-hidden")) {
-            orb.classList.remove("is-breach-hidden");
-            orb.classList.add("is-breach-flight");
-            orb.style.visibility = "visible";
-          }
-
-          if (elapsed < T.emergeEnd) {
-            // Horizontal emergence from inside the dimensional slit with gradual clip-path reveal
-            var ep = (elapsed - T.openEnd) / (T.emergeEnd - T.openEnd);
-            var eEase = 1 - Math.pow(1 - ep, 3);
-            curX = (vw + 18) + (hoverX - (vw + 18)) * eEase;
-            curY = breachY + Math.sin(ep * Math.PI) * -4;
-            clipPct = Math.max(0, 100 * (1 - Math.min(1, ep * 1.28)));
-            rotY = (1 - eEase) * 46;
-            rotZ = (1 - eEase) * -18;
-            scaleVal = 0.88 + eEase * 0.12;
-            brightness = 1.18;
-            orb.style.opacity = Math.min(1, ep * 2.4).toFixed(3);
-
-            // Thin holographic outer ring assembles around the emerging orb
-            scanRingEl.style.left = curX.toFixed(1) + "px";
-            scanRingEl.style.top = curY.toFixed(1) + "px";
-            scanRingEl.style.opacity = Math.max(0, (ep - 0.25) / 0.75 * 0.88).toFixed(3);
-            scanRingEl.style.transform =
-              "translate(-50%, -50%) scale(" + (1.36 - eEase * 0.36).toFixed(3) + ") rotate(" + (ep * 140).toFixed(1) + "deg)";
-          } else if (elapsed < T.scanEnd) {
-            // Environmental scanning while hovering outside the closing gateway
-            var sp = (elapsed - T.emergeEnd) / (T.scanEnd - T.emergeEnd);
-            curX = hoverX;
-            curY = breachY + Math.sin(sp * Math.PI * 2) * 3;
-            rotY = Math.sin(sp * Math.PI * 2) * 10;
-            orb.style.opacity = "1";
-
-            scanRingEl.style.left = curX.toFixed(1) + "px";
-            scanRingEl.style.top = curY.toFixed(1) + "px";
-            scanRingEl.style.opacity = "0.92";
-            scanRingEl.style.transform = "translate(-50%, -50%) scale(1) rotate(" + (140 + sp * 320).toFixed(1) + "deg)";
-
-            // Cycle system-status text dynamically using registry count
-            var stepIdx = Math.min(statusSteps.length - 1, Math.floor(sp * statusSteps.length));
-            if (stepIdx !== lastStepIdx) {
-              lastStepIdx = stepIdx;
-              scanHudText.textContent = statusSteps[stepIdx];
-            }
-            var hudAlpha = sp < 0.12 ? sp / 0.12 : sp > 0.86 ? (1 - sp) / 0.14 : 1;
-            scanHudEl.style.left = (curX - 44).toFixed(1) + "px";
-            scanHudEl.style.top = curY.toFixed(1) + "px";
-            scanHudEl.style.opacity = Math.max(0, Math.min(1, hudAlpha)).toFixed(3);
-          } else if (elapsed < T.dockArrive) {
-            // Curved descent toward bottom-right dock + holographic targeting reticle
-            scanHudEl.style.opacity = "0";
-            var dp = (elapsed - T.scanEnd) / (T.dockArrive - T.scanEnd);
-            // Smooth acceleration into spring deceleration
-            var u = dp < 0.5 ? 2 * dp * dp : 1 - Math.pow(-2 * dp + 2, 2.4) / 2;
-
-            var ctrlX = hoverX - (vw <= 640 ? 22 : 36);
-            var ctrlY = (breachY + dockAnchor.y) * 0.5 - 12;
-            curX = quadBezier(hoverX, ctrlX, dockAnchor.x, u);
-            curY = quadBezier(breachY, ctrlY, dockAnchor.y, u);
-            rotZ = Math.sin(dp * Math.PI) * 14;
-            scaleVal = 1 + Math.sin(dp * Math.PI) * 0.05;
-            orb.style.opacity = "1";
-
-            // Scan ring stays gently around descending orb & hands off to targeting reticle
-            scanRingEl.style.left = curX.toFixed(1) + "px";
-            scanRingEl.style.top = curY.toFixed(1) + "px";
-            scanRingEl.style.opacity = Math.max(0, (1 - dp * 1.4) * 0.8).toFixed(3);
-            scanRingEl.style.transform = "translate(-50%, -50%) scale(" + (1 - dp * 0.1).toFixed(3) + ") rotate(" + (460 + dp * 180).toFixed(1) + "deg)";
-
-            // Show docking targeting reticle as orb approaches
-            var targFade = dp > 0.15 ? Math.min(1, (dp - 0.15) / 0.45) : 0;
-            targetEl.style.opacity = targFade.toFixed(3);
-            targetEl.style.transform =
-              "translate(-50%, -50%) scale(" + (1.35 - dp * 0.35).toFixed(3) + ") rotate(" + (dp * 120).toFixed(1) + "deg)";
+      animator.playEntrance(isShortened, arrivalMarkerEl, {
+        onComplete: function () {
+          entranceActive = false;
+          removeArrivalMarker();
+          if (character) {
+            character.transition(STATES.DOCKED);
           } else {
-            // Magnetic lock & minimal damped spring-back settle
-            scanHudEl.style.opacity = "0";
-            scanRingEl.style.opacity = "0";
-            var lp = Math.min(1, (elapsed - T.dockArrive) / Math.max(1, T.dockEnd - T.dockArrive));
-            if (!dockRippleFired) {
-              dockRippleFired = true;
-              rippleEl.classList.add("is-active");
-            }
-            targetEl.style.opacity = Math.max(0, 1 - lp * 2.2).toFixed(3);
-            targetEl.style.transform = "translate(-50%, -50%) scale(" + (1 - lp * 0.12).toFixed(3) + ") rotate(120deg)";
-
-            var env = Math.exp(-lp * 7);
-            var osc = Math.cos(lp * Math.PI * 2);
-            curX = dockAnchor.x;
-            curY = dockAnchor.y + 2.5 * env * osc;
-            scaleVal = 1 + 0.03 * env * osc;
-            brightness = 1 + 0.36 * (1 - lp);
-            orb.style.opacity = "1";
+            animator.startAmbient();
           }
-
-          var dx = curX - dockAnchor.x;
-          var dy = curY - dockAnchor.y;
-          orb.style.transform =
-            "perspective(640px) translate3d(" + dx.toFixed(2) + "px, " + dy.toFixed(2) + "px, 0) " +
-            "rotateY(" + rotY.toFixed(2) + "deg) rotateZ(" + rotZ.toFixed(2) + "deg) scale(" + scaleVal.toFixed(3) + ")";
-          if (clipPct > 0.2) {
-            var clipVal = "inset(0 0 0 " + clipPct.toFixed(1) + "% round 50%)";
-            orb.style.clipPath = clipVal;
-            orb.style.webkitClipPath = clipVal;
-          } else {
-            orb.style.clipPath = "";
-            orb.style.webkitClipPath = "";
+          if (!isOpen) {
+            showSpeechBubble("Hey! I'm Guide.", "Where would you like to go?", "GUIDE · METRO SCOUT", 4000);
           }
-          orb.style.filter = brightness > 1.01 ? "brightness(" + brightness.toFixed(2) + ")" : "";
         }
-
-        // 3. Activation Notification (2400–3000ms)
-        if (!notifyFired && elapsed >= T.notifyAt) {
-          notifyFired = true;
-          showActivationNotification(4000);
-        }
-
-        if (elapsed >= T.dockEnd + 460) {
-          cleanup(!notifyFired);
-          return;
-        }
-
-        rafId = requestAnimationFrame(tick);
-      }
-
-      rafId = requestAnimationFrame(tick);
+      });
     }
 
-    if (isLandingPage && !hasSeenBreachIntro()) {
-      orb.classList.add("is-breach-hidden");
+    if (isLandingPage && !hasSeenGuideEntrance()) {
+      flightEl.classList.add("is-entrance-hidden");
 
       var introState = window.__MH_INTRO_STATE__;
       if (introState && introState.completed) {
-        startSystemBreach(!!introState.skipped);
+        startScoutEntrance(!!introState.skipped);
       } else {
         window.addEventListener(
           "mindhack:intro-complete",
           function (ev) {
             var skipped = !!(ev && ev.detail && ev.detail.skipped);
-            startSystemBreach(skipped);
+            startScoutEntrance(skipped);
           },
           { once: true }
         );
 
-        // Safety fallback if intro overlay was dismissed outside metro-intro.js
         if (!document.documentElement.classList.contains("mi-intro-active")) {
           window.setTimeout(function () {
-            if (!breachActive && !hasSeenBreachIntro()) {
-              startSystemBreach(true);
+            if (!entranceActive && !hasSeenGuideEntrance()) {
+              startScoutEntrance(true);
             }
           }, 120);
         }
       }
 
-      window.addEventListener("pagehide", settleBreachImmediately);
+      window.addEventListener("pagehide", function () {
+        if (entranceActive) settleEntranceImmediately();
+      });
     } else {
-      enablePermanentIdle();
-      if (!hasSeenBreachIntro()) {
-        markBreachIntroSeen();
+      if (character) {
+        character.startIdleLoops();
+        character.transition(STATES.IDLE);
+      } else {
+        animator.startAmbient();
+      }
+      if (!hasSeenGuideEntrance()) {
+        markGuideEntranceSeen();
       }
     }
 
@@ -1578,39 +1211,43 @@
 
     function openPanel() {
       if (isOpen) return;
-      if (breachActive) settleBreachImmediately();
+      if (entranceActive) settleEntranceImmediately();
+      if (character) character.wakeIfSleeping();
       isOpen = true;
-      if (orbMagnet) {
-        orbMagnet.style.setProperty("--mindai-mx", "0px");
-        orbMagnet.style.setProperty("--mindai-my", "0px");
-      }
       root.classList.add("is-open");
       orb.setAttribute("aria-expanded", "true");
       panel.setAttribute("aria-hidden", "false");
-      hideWelcomeTooltip();
+      hideSpeechBubble();
       setStatus("", "");
       refreshLiveSuggestions();
-      try {
-        input.focus({ preventScroll: true });
-        input.select();
-      } catch (_) {}
-      window.setTimeout(function () {
-        if (isOpen && document.activeElement !== input) {
-          try {
-            input.focus({ preventScroll: true });
-            input.select();
-          } catch (_) {}
-        }
-      }, REDUCED_MOTION ? 0 : 40);
+
+      if (character) character.transition(STATES.PANEL_OPEN);
+      animator.playProjectionOpen(function () {
+        if (!isOpen) return;
+        try {
+          input.focus({ preventScroll: true });
+          input.select();
+        } catch (_) {}
+      });
     }
 
     function closePanel(returnFocus) {
       if (!isOpen) return;
       isOpen = false;
+      if (thinkTypingTimer) {
+        window.clearTimeout(thinkTypingTimer);
+        thinkTypingTimer = null;
+      }
       root.classList.remove("is-open");
       orb.setAttribute("aria-expanded", "false");
       panel.setAttribute("aria-hidden", "true");
       panel.classList.remove("is-scanning");
+
+      animator.playProjectionClose(function () {
+        if (!isOpen && !isNavigating && character) {
+          character.transition(character.isHovered() ? STATES.GREETING : STATES.IDLE);
+        }
+      });
       if (returnFocus) orb.focus();
     }
 
@@ -1619,7 +1256,18 @@
       setStatus("", "");
       if (!val) {
         renderSuggestions(getDefaultSuggestions(), "Quick Destinations");
+        if (isOpen && !isNavigating && character) character.transition(STATES.PANEL_OPEN);
         return;
+      }
+      if (isOpen && !isNavigating && character) {
+        character.transition(STATES.THINKING);
+        if (thinkTypingTimer) window.clearTimeout(thinkTypingTimer);
+        thinkTypingTimer = window.setTimeout(function () {
+          thinkTypingTimer = null;
+          if (isOpen && !isNavigating && character && character.getState() === STATES.THINKING) {
+            character.transition(STATES.CURIOUS);
+          }
+        }, 620);
       }
       var matches = searchDestinations(val);
       if (matches.length) {
@@ -1633,25 +1281,27 @@
       if (!dest || isNavigating) return;
       isNavigating = true;
       if (navTimeout) window.clearTimeout(navTimeout);
+      if (thinkTypingTimer) {
+        window.clearTimeout(thinkTypingTimer);
+        thinkTypingTimer = null;
+      }
 
-      setStatus("nav", "Taking you to " + dest.title + "...");
-      orb.classList.remove("is-navigating");
+      setStatus("nav", dest.title + " located. Follow me!");
+      if (character) character.transition(STATES.SUCCESS);
       panel.classList.remove("is-scanning");
 
       if (!REDUCED_MOTION) {
-        // Trigger orb pulse & panel scan beam
         void orb.offsetWidth;
-        orb.classList.add("is-navigating");
         panel.classList.add("is-scanning");
       }
 
-      var delay = REDUCED_MOTION ? 0 : 420;
+      var delay = REDUCED_MOTION ? 0 : 540;
       navTimeout = window.setTimeout(function () {
         closePanel(false);
         panel.classList.remove("is-scanning");
-        orb.classList.remove("is-navigating");
         input.value = "";
         isNavigating = false;
+        showSpeechBubble(dest.title + " located.", "Follow me!", "GUIDE · NAVIGATING", 1800);
         performNavigation(dest, queryContext);
       }, delay);
     }
@@ -1665,6 +1315,7 @@
         return;
       }
 
+      if (character) character.transition(STATES.THINKING);
       var resolution = resolveCommand(raw);
 
       if (resolution.status === "matched") {
@@ -1673,31 +1324,22 @@
       }
 
       if (resolution.status === "ambiguous") {
+        if (character) character.transition(STATES.CURIOUS);
         setStatus("choice", "Multiple destinations match — choose one:");
         renderSuggestions(resolution.matches, "Matching Destinations");
         return;
       }
 
-      // Unknown command
+      if (character) character.transition(STATES.CONFUSED);
       setStatus("error", "I couldn't find that destination. Try one of these.");
       renderSuggestions(resolution.matches, "Closest Destinations");
     }
 
     /* ── Event Bindings ─────────────────────────────────────── */
     orb.addEventListener("click", function () {
-      if (!REDUCED_MOTION) {
-        orb.classList.remove("is-clicked");
-        void orb.offsetWidth;
-        orb.classList.add("is-clicked");
-      }
+      if (character) character.wakeIfSleeping();
       if (isOpen) closePanel(false);
       else openPanel();
-    });
-
-    orb.addEventListener("animationend", function (e) {
-      if (e.animationName === "mindaiSpringClick") {
-        orb.classList.remove("is-clicked");
-      }
     });
 
     closeBtn.addEventListener("click", function () {
@@ -1754,7 +1396,6 @@
       }
     });
 
-    // Global keyboard shortcut: Ctrl+K / Cmd+K and Escape
     document.addEventListener("keydown", function (e) {
       if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
         e.preventDefault();
@@ -1766,19 +1407,20 @@
       }
     });
 
-    // Click outside to minimize smoothly
     document.addEventListener("pointerdown", function (e) {
       if (isOpen && !root.contains(e.target)) {
         closePanel(false);
       }
     });
 
-    // Expose safe read/debug API
     window.MIND_AI = {
       open: openPanel,
       close: function () { closePanel(false); },
       search: searchDestinations,
       resolve: resolveCommand,
+      setExpression: function (expr) { animator.setExpression(expr); },
+      getState: function () { return character ? character.getState() : "DOCKED"; },
+      transitionState: function (next, payload) { if (character) character.transition(next, payload); },
       destinations: DESTINATIONS.slice()
     };
   }
